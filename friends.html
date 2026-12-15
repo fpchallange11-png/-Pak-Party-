@@ -143,13 +143,17 @@ function makeCard(user,showActions=true){
  const details=document.createElement("div");
  details.className="details";
 
- const name=document.createElement("h3");
+ const uid=document.createElement("p");
+uid.textContent="UID: "+(user.member_id || "Not assigned");
+uid.style.color="#c084fc";
+uid.style.fontWeight="bold";
+uid.style.margin="0 0 7px";
  name.textContent=user.display_name || user.username || "Party Member";
 
  const bio=document.createElement("p");
  bio.textContent=user.bio || "PAK PARTY Member";
 
- details.append(name,bio);
+ details.append(name,uid,bio);
  card.append(avatar,details);
 
  if(showActions){
