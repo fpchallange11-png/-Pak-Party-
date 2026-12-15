@@ -7,289 +7,253 @@
 <title>PAK PARTY 👑</title>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#090711;
+ color:white;
+ padding-bottom:85px;
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #090711;
-  color: white;
+header{
+ background:#100c1c;
+ border-bottom:1px solid #6d36a6;
+ padding:17px 5%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
 }
 
-header {
-  background: #100c1c;
-  border-bottom: 1px solid #6d36a6;
-  padding: 17px 5%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
+.logo{color:#c58aff;font-size:26px;font-weight:bold}
+.logo span{color:white}
+
+nav{
+ display:flex;
+ flex-wrap:wrap;
+ gap:16px;
 }
 
-.logo {
-  color: #c58aff;
-  font-size: 26px;
-  font-weight: bold;
+header nav a{
+ text-decoration:none;
+ color:#ddd1ef;
+ font-size:14px;
 }
 
-.logo span {
-  color: white;
+header nav a:hover{color:#c58aff}
+
+button,.btn{
+ cursor:pointer;
+ border:none;
+ border-radius:25px;
+ padding:12px 20px;
+ font-weight:bold;
+ text-decoration:none;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+.login,.btn{
+ display:inline-block;
+ background:linear-gradient(90deg,#813bce,#bd67ff);
+ color:white;
 }
 
-nav a {
-  text-decoration: none;
-  color: #ddd1ef;
-  font-size: 14px;
+.hero{
+ text-align:center;
+ padding:75px 20px;
+ background:
+ radial-gradient(ellipse at top,#4d1d76 0%,transparent 65%),
+ linear-gradient(135deg,#100b1e,#090711);
 }
 
-nav a:hover {
-  color: #c58aff;
+.hero h1{
+ font-size:43px;
+ color:#d7a8ff;
+ margin-bottom:18px;
 }
 
-button, .btn {
-  cursor: pointer;
-  border: none;
-  border-radius: 25px;
-  padding: 12px 20px;
-  font-weight: bold;
-  text-decoration: none;
+.hero h1 span{color:white}
+
+.hero p{
+ color:#c7bad7;
+ line-height:1.9;
+ max-width:600px;
+ margin:auto;
 }
 
-.login, .btn {
-  display: inline-block;
-  background: linear-gradient(90deg,#813bce,#bd67ff);
-  color: white;
+.hero-actions{margin-top:25px}
+
+.gold{
+ background:linear-gradient(90deg,#b98736,#ffdb83);
+ color:#21152a;
 }
 
-.hero {
-  text-align: center;
-  padding: 75px 20px;
-  background:
-    radial-gradient(ellipse at top,#4d1d76 0%,transparent 65%),
-    linear-gradient(135deg,#100b1e,#090711);
+.section{padding:35px 6%}
+
+.section-title{
+ color:#d5a4ff;
+ font-size:24px;
+ margin-bottom:23px;
 }
 
-.hero h1 {
-  font-size: 43px;
-  color: #d7a8ff;
-  margin-bottom: 18px;
+.stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
 }
 
-.hero h1 span {
-  color: white;
+.stat{
+ text-align:center;
+ padding:22px 5px;
+ background:#171124;
+ border:1px solid #60318d;
+ border-radius:15px;
 }
 
-.hero p {
-  color: #c7bad7;
-  line-height: 1.9;
-  max-width: 600px;
-  margin: auto;
+.stat h2{color:#ce8aff;margin-bottom:8px}
+.stat p{color:#c3b6d3;font-size:13px}
+
+.rooms{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:17px;
 }
 
-.hero-actions {
-  margin-top: 25px;
+.room{
+ background:linear-gradient(145deg,#21152f,#100d1c);
+ border:1px solid #63328c;
+ padding:22px;
+ border-radius:17px;
+ transition:.3s;
 }
 
-.gold {
-  background: linear-gradient(90deg,#b98736,#ffdb83);
-  color: #21152a;
+.room:hover{
+ transform:translateY(-5px);
+ border-color:#cb86ff;
+ box-shadow:0 5px 25px #7029a744;
 }
 
-.section {
-  padding: 35px 6%;
+.room-icon{font-size:38px;margin-bottom:13px}
+.room h3{color:#d9adff;margin-bottom:9px}
+
+.room p{
+ color:#c2b4d1;
+ font-size:13px;
+ line-height:1.7;
+ margin-bottom:13px;
 }
 
-.section-title {
-  color: #d5a4ff;
-  font-size: 24px;
-  margin-bottom: 23px;
+.status{color:#72e6ae;font-size:12px}
+
+.room button{
+ width:100%;
+ margin-top:17px;
+ color:white;
+ background:linear-gradient(90deg,#7635b9,#ad58ed);
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
+.roles{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+ gap:14px;
 }
 
-.stat {
-  text-align: center;
-  padding: 22px 5px;
-  background: #171124;
-  border: 1px solid #60318d;
-  border-radius: 15px;
+.role{
+ text-align:center;
+ background:#191226;
+ border:1px solid #7850a0;
+ padding:22px 10px;
+ border-radius:15px;
 }
 
-.stat h2 {
-  color: #ce8aff;
-  margin-bottom: 8px;
+.role .icon{font-size:35px}
+.role h3{color:#e0baff;margin:10px 0;font-size:16px}
+.role p{color:#bfb1cf;font-size:12px}
+
+.gifts{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+ gap:13px;
 }
 
-.stat p {
-  color: #c3b6d3;
-  font-size: 13px;
+.gift{
+ background:#1a1427;
+ border:1px solid #67418a;
+ border-radius:15px;
+ text-align:center;
+ padding:19px 7px;
 }
 
-.rooms {
-  display: grid;
-  grid-template-columns:
-    repeat(auto-fit,minmax(210px,1fr));
-  gap: 17px;
+.gift .emoji{font-size:38px}
+.gift h3{color:#e0b5ff;margin:9px 0}
+.gift p{color:#c4b5d3;font-size:12px}
+
+footer{
+ text-align:center;
+ background:#07060d;
+ border-top:1px solid #58317b;
+ padding:30px 15px;
+ color:#a99ab9;
+ line-height:2;
 }
 
-.room {
-  background: linear-gradient(145deg,#21152f,#100d1c);
-  border: 1px solid #63328c;
-  padding: 22px;
-  border-radius: 17px;
-  transition: .3s;
+footer strong{color:#d2a1ff;font-size:22px}
+
+.notice{
+ color:#a99ab9;
+ font-size:12px;
+ text-align:center;
+ padding-top:13px;
 }
 
-.room:hover {
-  transform: translateY(-5px);
-  border-color: #cb86ff;
-  box-shadow: 0 5px 25px #7029a744;
+/* BOTTOM NAVIGATION */
+
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ min-height:70px;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ background:#120c20;
+ border-top:1px solid #7135ad;
+ box-shadow:0 -5px 20px #0008;
+ z-index:9999;
+ padding:5px 0 env(safe-area-inset-bottom);
 }
 
-.room-icon {
-  font-size: 38px;
-  margin-bottom: 13px;
+.bottom-nav a{
+ flex:1;
+ text-align:center;
+ text-decoration:none;
+ color:#b9a6ca;
+ font-size:12px;
+ padding:8px 2px;
+ transition:.3s;
 }
 
-.room h3 {
-  color: #d9adff;
-  margin-bottom: 9px;
+.bottom-nav a span{
+ display:block;
+ font-size:23px;
+ margin-bottom:4px;
 }
 
-.room p {
-  color: #c2b4d1;
-  font-size: 13px;
-  line-height: 1.7;
-  margin-bottom: 13px;
+.bottom-nav a.active{
+ color:#d8a4ff;
+ text-shadow:0 0 12px #a855f7;
 }
 
-.status {
-  color: #72e6ae;
-  font-size: 12px;
-}
+.bottom-nav a:active{transform:scale(.90)}
 
-.room button {
-  width: 100%;
-  margin-top: 17px;
-  color: white;
-  background: linear-gradient(90deg,#7635b9,#ad58ed);
-}
-
-.roles {
-  display: grid;
-  grid-template-columns:
-    repeat(auto-fit,minmax(170px,1fr));
-  gap: 14px;
-}
-
-.role {
-  text-align: center;
-  background: #191226;
-  border: 1px solid #7850a0;
-  padding: 22px 10px;
-  border-radius: 15px;
-}
-
-.role .icon {
-  font-size: 35px;
-}
-
-.role h3 {
-  color: #e0baff;
-  margin: 10px 0;
-  font-size: 16px;
-}
-
-.role p {
-  color: #bfb1cf;
-  font-size: 12px;
-}
-
-.gifts {
-  display: grid;
-  grid-template-columns:
-    repeat(auto-fit,minmax(120px,1fr));
-  gap: 13px;
-}
-
-.gift {
-  background: #1a1427;
-  border: 1px solid #67418a;
-  border-radius: 15px;
-  text-align: center;
-  padding: 19px 7px;
-}
-
-.gift .emoji {
-  font-size: 38px;
-}
-
-.gift h3 {
-  color: #e0b5ff;
-  margin: 9px 0;
-}
-
-.gift p {
-  color: #c4b5d3;
-  font-size: 12px;
-}
-
-footer {
-  text-align: center;
-  background: #07060d;
-  border-top: 1px solid #58317b;
-  padding: 30px 15px;
-  color: #a99ab9;
-  line-height: 2;
-}
-
-footer strong {
-  color: #d2a1ff;
-  font-size: 22px;
-}
-
-.notice {
-  color: #a99ab9;
-  font-size: 12px;
-  text-align: center;
-  padding-top: 13px;
-}
-
-@media(max-width:600px) {
-  header {
-    justify-content: center;
-  }
-
-  nav {
-    justify-content: center;
-    width: 100%;
-  }
-
-  .hero h1 {
-    font-size: 31px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(3,1fr);
-  }
-
-  .stat h2 {
-    font-size: 18px;
-  }
+@media(max-width:600px){
+ header{justify-content:center}
+ header nav{justify-content:center;width:100%}
+ .hero h1{font-size:31px}
+ .stats{grid-template-columns:repeat(3,1fr)}
+ .stat h2{font-size:18px}
 }
 </style>
 </head>
@@ -297,210 +261,133 @@ footer strong {
 <body>
 
 <header>
+ <div class="logo">👑 PAK <span>PARTY</span></div>
 
-  <div class="logo">👑 PAK <span>PARTY</span></div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#rooms">Rooms</a>
+  <a href="#team">Team</a>
+  <a href="#gifts">Gifts</a>
+ </nav>
 
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#rooms">Rooms</a>
-    <a href="#team">Team</a>
-    <a href="#gifts">Gifts</a>
-  </nav>
-
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-    <a href="dashboard.html" class="login">
-      👤 MY PROFILE
-    </a>
-
-    <a href="login.html" class="login">
-      Login / Sign Up
-    </a>
-    </div>
-
+ <div style="display:flex;gap:10px;flex-wrap:wrap;">
+  <a href="dashboard.html" class="login">👤 MY PROFILE</a>
+  <a href="login.html" class="login">Login / Sign Up</a>
+ </div>
 </header>
 
 <section class="hero" id="home">
+ <h1>WELCOME TO <span>PAK PARTY</span> 👑</h1>
+ <p>
+ Meet New Friends, Join Amazing Party Rooms,
+ Enjoy Voice Chat and Send Beautiful Gifts.
+ Your Social World Starts Here!
+ </p>
 
-  <h1>WELCOME TO <span>PAK PARTY</span> 👑</h1>
-
-  <p>
-    Meet New Friends, Join Amazing Party Rooms,
-    Enjoy Voice Chat and Send Beautiful Gifts.
-    Your Social World Starts Here!
-  </p>
-
-  <div class="hero-actions">
-    <a href="#rooms" class="btn">🎤 Explore Rooms</a>
-    <a href="#gifts" class="btn gold">🎁 Gift Shop</a>
-  </div>
-
+ <div class="hero-actions">
+  <a href="#rooms" class="btn">🎤 Explore Rooms</a>
+  <a href="#gifts" class="btn gold">🎁 Gift Shop</a>
+ </div>
 </section>
 
 <section class="section">
-
-  <div class="stats">
-
-    <div class="stat">
-      <h2>1,250+</h2>
-      <p>Members</p>
-    </div>
-
-    <div class="stat">
-      <h2>35+</h2>
-      <p>Party Rooms</p>
-    </div>
-
-    <div class="stat">
-      <h2>120+</h2>
-      <p>Online Now</p>
-    </div>
-
-  </div>
-
-  <p class="notice">نمونہ اعداد و شمار</p>
-
+ <div class="stats">
+  <div class="stat"><h2>1,250+</h2><p>Members</p></div>
+  <div class="stat"><h2>35+</h2><p>Party Rooms</p></div>
+  <div class="stat"><h2>120+</h2><p>Online Now</p></div>
+ </div>
+ <p class="notice">نمونہ اعداد و شمار</p>
 </section>
 
 <section class="section" id="rooms">
+ <h2 class="section-title">🎤 Popular Party Rooms</h2>
 
-  <h2 class="section-title">🎤 Popular Party Rooms</h2>
-
-  <div class="rooms">
-
-    <div class="room">
-      <div class="room-icon">🎵</div>
-      <h3>Music Party</h3>
-      <p>Enjoy music and meet new friends.</p>
-      <span class="status">● Sample Room</span>
-      <button onclick="alert('Room coming soon!')">
-        Join Room
-      </button>
-    </div>
-
-    <div class="room">
-      <div class="room-icon">💬</div>
-      <h3>Friends Zone</h3>
-      <p>Chat and make new friends.</p>
-      <span class="status">● Sample Room</span>
-      <button onclick="alert('Room coming soon!')">
-        Join Room
-      </button>
-    </div>
-
-    <div class="room">
-      <div class="room-icon">🎮</div>
-      <h3>Gaming Room</h3>
-      <p>Enjoy games and fun together.</p>
-      <span class="status">● Sample Room</span>
-      <button onclick="alert('Room coming soon!')">
-        Join Room
-      </button>
-    </div>
-
-    <div class="room">
-      <div class="room-icon">👑</div>
-      <h3>VIP Lounge</h3>
-      <p>A special place for our members.</p>
-      <span class="status">● Sample Room</span>
-      <button onclick="alert('Room coming soon!')">
-        Join Room
-      </button>
-    </div>
-
+ <div class="rooms">
+  <div class="room">
+   <div class="room-icon">🎵</div>
+   <h3>Music Party</h3>
+   <p>Enjoy music and meet new friends.</p>
+   <span class="status">● Sample Room</span>
+   <button onclick="alert('Room coming soon!')">Join Room</button>
   </div>
 
+  <div class="room">
+   <div class="room-icon">💬</div>
+   <h3>Friends Zone</h3>
+   <p>Chat and make new friends.</p>
+   <span class="status">● Sample Room</span>
+   <button onclick="alert('Room coming soon!')">Join Room</button>
+  </div>
+
+  <div class="room">
+   <div class="room-icon">🎮</div>
+   <h3>Gaming Room</h3>
+   <p>Enjoy games and fun together.</p>
+   <span class="status">● Sample Room</span>
+   <button onclick="alert('Room coming soon!')">Join Room</button>
+  </div>
+
+  <div class="room">
+   <div class="room-icon">👑</div>
+   <h3>VIP Lounge</h3>
+   <p>A special place for our members.</p>
+   <span class="status">● Sample Room</span>
+   <button onclick="alert('Room coming soon!')">Join Room</button>
+  </div>
+ </div>
 </section>
 
 <section class="section" id="team">
+ <h2 class="section-title">👑 Official Team</h2>
 
-  <h2 class="section-title">👑 Official Team</h2>
-
-  <div class="roles">
-
-    <div class="role">
-      <div class="icon">👑</div>
-      <h3>MANAGER</h3>
-      <p>Main Administrator</p>
-    </div>
-
-    <div class="role">
-      <div class="icon">🌍</div>
-      <h3>COUNTRY MANAGER</h3>
-      <p>Pakistan Management</p>
-    </div>
-
-    <div class="role">
-      <div class="icon">💎</div>
-      <h3>BD OFFICIAL</h3>
-      <p>Agency Management</p>
-    </div>
-
-    <div class="role">
-      <div class="icon">🏆</div>
-      <h3>OWNER</h3>
-      <p>Host Management</p>
-    </div>
-
-    <div class="role">
-      <div class="icon">🎤</div>
-      <h3>HOST</h3>
-      <p>Party Members</p>
-    </div>
-
-  </div>
-
+ <div class="roles">
+  <div class="role"><div class="icon">👑</div><h3>MANAGER</h3><p>Main Administrator</p></div>
+  <div class="role"><div class="icon">🌍</div><h3>COUNTRY MANAGER</h3><p>Pakistan Management</p></div>
+  <div class="role"><div class="icon">💎</div><h3>BD OFFICIAL</h3><p>Agency Management</p></div>
+  <div class="role"><div class="icon">🏆</div><h3>OWNER</h3><p>Host Management</p></div>
+  <div class="role"><div class="icon">🎤</div><h3>HOST</h3><p>Party Members</p></div>
+ </div>
 </section>
 
 <section class="section" id="gifts">
+ <h2 class="section-title">🎁 Virtual Gift Shop</h2>
 
-  <h2 class="section-title">🎁 Virtual Gift Shop</h2>
+ <div class="gifts">
+  <div class="gift"><div class="emoji">🌹</div><h3>Rose</h3><p>10 Demo Coins</p></div>
+  <div class="gift"><div class="emoji">❤️</div><h3>Love</h3><p>50 Demo Coins</p></div>
+  <div class="gift"><div class="emoji">👑</div><h3>Crown</h3><p>500 Demo Coins</p></div>
+  <div class="gift"><div class="emoji">🚗</div><h3>Luxury Car</h3><p>5000 Demo Coins</p></div>
+ </div>
 
-  <div class="gifts">
-
-    <div class="gift">
-      <div class="emoji">🌹</div>
-      <h3>Rose</h3>
-      <p>10 Demo Coins</p>
-    </div>
-
-    <div class="gift">
-      <div class="emoji">❤️</div>
-      <h3>Love</h3>
-      <p>50 Demo Coins</p>
-    </div>
-
-    <div class="gift">
-      <div class="emoji">👑</div>
-      <h3>Crown</h3>
-      <p>500 Demo Coins</p>
-    </div>
-
-    <div class="gift">
-      <div class="emoji">🚗</div>
-      <h3>Luxury Car</h3>
-      <p>5000 Demo Coins</p>
-    </div>
-
-  </div>
-
-  <p class="notice">
-    Demo Gifts Only — Real Purchases Not Enabled.
-  </p>
-
+ <p class="notice">Demo Gifts Only — Real Purchases Not Enabled.</p>
 </section>
 
 <footer>
-
-  <strong>👑 PAK PARTY</strong>
-
-  <p>Your Friends • Your Rooms • Your World</p>
-
-  <p>Pakistan Social Party Platform</p>
-
-  <p>© 2026 PAK PARTY</p>
-
+ <strong>👑 PAK PARTY</strong>
+ <p>Your Friends • Your Rooms • Your World</p>
+ <p>Pakistan Social Party Platform</p>
+ <p>© 2026 PAK PARTY</p>
 </footer>
 
+<!-- BOTTOM NAVIGATION -->
+
+<div class="bottom-nav">
+ <a href="dashboard.html">
+  <span>🏠</span>Main
+ </a>
+
+ <a href="index.html" class="active">
+  <span>🌐</span>Home
+ </a>
+
+ <a href="friends.html">
+  <span>🔍</span>Search
+ </a>
+
+ <a href="profile.html">
+  <span>👤</span>My Profile
+ </a>
+</div>
+
 </body>
-  </html>
-  
+</html>
