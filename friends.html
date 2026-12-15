@@ -27,9 +27,16 @@ h1{text-align:center;color:#d5a4ff}
 .uid{color:#c084fc!important;font-weight:bold;margin:0 0 7px}
 .actions{display:flex;flex-direction:column;gap:7px}
 button{border:0;padding:9px 12px;border-radius:9px;background:linear-gradient(90deg,#813bce,#bd67ff);color:white;font-weight:bold;cursor:pointer;font-size:11px}
+button:disabled{opacity:.6;cursor:not-allowed}
 .following{background:#49305d}
 #message{text-align:center;color:#d8b4fe;margin:15px 0}
 .section{color:#d5a4ff;margin-top:25px;border-bottom:1px solid #57347a;padding-bottom:10px}
+.clickable{cursor:pointer}
+.clickable:active{opacity:.7}
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;background:#130d20;border-top:1px solid #59347b;padding:10px 4px;z-index:10}
+.bottom-nav a{background:transparent;text-align:center;padding:7px 4px;font-size:11px;flex:1}
+.bottom-nav a.active{color:#d5a4ff}
+body{padding-bottom:85px}
 @media(max-width:380px){.card{gap:8px;padding:10px}.avatar{width:52px;height:52px}button{padding:8px;font-size:10px}}
 </style>
 </head>
@@ -59,6 +66,13 @@ maxlength="40">
 
 </div>
 
+<nav class="bottom-nav">
+<a href="dashboard.html">🏠<br>Main</a>
+<a href="index.html">🌍<br>Home</a>
+<a href="friends.html" class="active">🔍<br>Search</a>
+<a href="profile.html">👤<br>My Profile</a>
+</nav>
+
 <script>
 const SUPABASE_URL =
 "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
@@ -78,12 +92,19 @@ function showMessage(text){
 document.getElementById("message").textContent=text;
 }
 
+// OPEN MEMBER PROFILE
+function openProfile(userId){
+location.href="profile.html?id="+encodeURIComponent(userId);
+}
+
+// MEMBER CARD
 function makeCard(user,showActions=true){
+
 const card=document.createElement("div");
 card.className="card";
 
 const avatar=document.createElement("div");
-avatar.className="avatar";
+avatar.className="avatar clickable";
 
 if(user.avatar_url){
 const img=document.createElement("img");
@@ -95,7 +116,7 @@ avatar.textContent="👤";
 }
 
 const details=document.createElement("div");
-details.className="details";
+details.className="details clickable";
 
 const name=document.createElement("h3");
 name.textContent=user.display_name || user.username || "Party Member";
@@ -108,30 +129,46 @@ const bio=document.createElement("p");
 bio.textContent=user.bio || "PAK PARTY Member";
 
 details.append(name,uid,bio);
+
+avatar.addEventListener("click",()=>openProfile(user.id));
+details.addEventListener("click",()=>openProfile(user.id));
+
 card.append(avatar,details);
 
 if(showActions){
+
 const actions=document.createElement("div");
 actions.className="actions";
 
 const followBtn=document.createElement("button");
 const isFollowing=followedUsers.has(user.id);
+
 followBtn.textContent=isFollowing?"FOLLOWING":"FOLLOW";
+
 if(isFollowing)followBtn.className="following";
-followBtn.onclick=()=>toggleFollow(user.id,followBtn);
+
+followBtn.onclick=()=>{
+toggleFollow(user.id,followBtn);
+};
 
 const friendBtn=document.createElement("button");
 friendBtn.textContent="ADD FRIEND";
 friendBtn.className="following";
-friendBtn.onclick=()=>sendRequest(user.id,friendBtn);
+
+friendBtn.onclick=()=>{
+sendRequest(user.id,friendBtn);
+};
 
 actions.append(followBtn,friendBtn);
 card.appendChild(actions);
 }
+
 return card;
 }
 
+// LOAD FOLLOWING
 async function loadFollowing(){
+
 const {data,error}=await client
 .from("follows")
 .select("following_id")
@@ -142,16 +179,22 @@ showMessage(error.message);
 return;
 }
 
-followedUsers=new Set((data||[]).map(item=>item.following_id));
+followedUsers=new Set(
+(data||[]).map(item=>item.following_id)
+);
 }
 
+// SEARCH MEMBERS
 async function searchUsers(){
+
 const term=document.getElementById("search").value.trim();
 const results=document.getElementById("results");
+
 results.replaceChildren();
 
 if(!term){
 results.textContent="Search by Name, Username or UID.";
+showMessage("Welcome! Search for a member.");
 return;
 }
 
@@ -169,36 +212,48 @@ let query=client
 .select("id,member_id,username,display_name,bio,avatar_url,avatar_frame");
 
 if(/^\d+$/.test(safeTerm)){
+
 query=query.eq("member_id",Number(safeTerm));
+
 }else{
+
 query=query.or(
 "display_name.ilike.%"+safeTerm+"%,username.ilike.%"+safeTerm+"%"
 );
+
 }
 
 const {data,error}=await query.limit(30);
 
 if(error){
-showMessage(error.message);
+showMessage("Search error: "+error.message);
 return;
 }
 
-const users=(data||[]).filter(user=>user.id!==currentUser.id);
+const users=(data||[]).filter(
+user=>user.id!==currentUser.id
+);
 
 if(users.length===0){
 results.textContent="No members found.";
 }else{
-users.forEach(user=>results.appendChild(makeCard(user)));
+users.forEach(user=>{
+results.appendChild(makeCard(user));
+});
 }
 
 showMessage(users.length+" members found.");
 }
 
+// FOLLOW / UNFOLLOW
 async function toggleFollow(userId,button){
+
 button.disabled=true;
 
 if(followedUsers.has(userId)){
-const {error}=await client.from("follows")
+
+const {error}=await client
+.from("follows")
 .delete()
 .eq("follower_id",currentUser.id)
 .eq("following_id",userId);
@@ -211,9 +266,15 @@ button.textContent="FOLLOW";
 button.className="";
 showMessage("Unfollowed successfully.");
 }
+
 }else{
-const {error}=await client.from("follows")
-.insert({follower_id:currentUser.id,following_id:userId});
+
+const {error}=await client
+.from("follows")
+.insert({
+follower_id:currentUser.id,
+following_id:userId
+});
 
 if(error){
 showMessage(error.message);
@@ -223,13 +284,16 @@ button.textContent="FOLLOWING";
 button.className="following";
 showMessage("Following successfully! ❤️");
 }
+
 }
 
 button.disabled=false;
-loadFollowingList();
+await loadFollowingList();
 }
 
+// SEND FRIEND REQUEST
 async function sendRequest(userId,button){
+
 button.disabled=true;
 
 const {data:existing,error:checkError}=await client
@@ -255,7 +319,8 @@ button.disabled=false;
 return;
 }
 
-const {error}=await client.from("friend_requests")
+const {error}=await client
+.from("friend_requests")
 .insert({
 sender_id:currentUser.id,
 receiver_id:userId,
@@ -272,7 +337,9 @@ showMessage("Friend request sent successfully! 🤝");
 button.disabled=false;
 }
 
+// LOAD FOLLOWING LIST
 async function loadFollowingList(){
+
 const box=document.getElementById("followingList");
 box.replaceChildren();
 
@@ -293,10 +360,15 @@ box.textContent=error.message;
 return;
 }
 
-(data||[]).forEach(user=>box.appendChild(makeCard(user)));
+(data||[]).forEach(user=>{
+box.appendChild(makeCard(user,false));
+});
+
 }
 
+// START APP
 async function start(){
+
 const {data,error}=await client.auth.getSession();
 
 if(error || !data.session){
@@ -312,12 +384,17 @@ await loadFollowingList();
 showMessage("Welcome! Search by Name, Username or UID.");
 
 document.getElementById("search").addEventListener("input",()=>{
+
 clearTimeout(searchTimer);
+
 searchTimer=setTimeout(searchUsers,400);
+
 });
+
 }
 
 start();
 </script>
+
 </body>
 </html>
