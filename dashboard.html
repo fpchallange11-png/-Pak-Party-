@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAK PARTY - Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#090711;color:white;
+ font-family:Arial,sans-serif;display:flex;
+ justify-content:center;align-items:center;padding:20px
+}
+.card{
+ width:100%;max-width:400px;background:#171126;
+ padding:28px;border-radius:18px;
+ border:1px solid #7135ad;text-align:center;
+ box-shadow:0 0 25px #54208055
+}
+h1{color:#c084fc}
+.info{
+ background:#0d0a16;padding:14px;margin:12px 0;
+ border-radius:10px;overflow-wrap:anywhere
+}
+button{
+ width:100%;padding:14px;margin-top:15px;
+ background:#922ee8;color:white;border:0;
+ border-radius:9px;font-size:16px;font-weight:bold
+}
+#message{color:#f0abfc}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>🎉 PAK PARTY</h1>
+<h2>Welcome to Your Dashboard!</h2>
+
+<div class="info">
+Username: <span id="username">Loading...</span>
+</div>
+
+<div class="info">
+Email: <span id="email">Loading...</span>
+</div>
+
+<div class="info">
+User ID: <span id="userid">Loading...</span>
+</div>
+
+<div id="message"></div>
+
+<button onclick="logout()">LOGOUT</button>
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+
+const client = window.supabase.createClient(
+SUPABASE_URL, SUPABASE_KEY
+);
+
+async function loadDashboard(){
+ const {data,error} = await client.auth.getSession();
+
+ if(error || !data.session){
+  window.location.href = "login.html";
+  return;
+ }
+
+ const user = data.session.user;
+
+ document.getElementById("username").textContent =
+ user.user_metadata?.username || "User";
+
+ document.getElementById("email").textContent =
+ user.email || "";
+
+ document.getElementById("userid").textContent =
+ user.id;
+}
+
+async function logout(){
+ const {error} = await client.auth.signOut();
+
+ if(error){
+  document.getElementById("message").textContent =
+  error.message;
+  return;
+ }
+
+ window.location.href = "login.html";
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
