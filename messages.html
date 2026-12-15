@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAK PARTY Messages</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:18px 12px 110px;
+ background:#090711;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+.card{
+ max-width:500px;
+ margin:15px auto;
+ padding:18px;
+ background:#171126;
+ border:1px solid #7135ad;
+ border-radius:18px;
+ box-shadow:0 0 20px #7135ad44;
+}
+
+h1,h2{
+ text-align:center;
+ color:#c084fc;
+}
+
+h3{color:#d8b4fe}
+
+input{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ background:#0d0a16;
+ color:white;
+ border:1px solid #7543a5;
+ border-radius:9px;
+ font-size:15px;
+}
+
+button{
+ padding:12px;
+ border:0;
+ border-radius:9px;
+ background:linear-gradient(90deg,#813bce,#bd67ff);
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.full{width:100%;margin-top:8px}
+
+.member{
+ padding:13px;
+ margin:9px 0;
+ background:#241936;
+ border:1px solid #57347b;
+ border-radius:10px;
+ cursor:pointer;
+}
+
+.member:active{transform:scale(.98)}
+
+.member small{
+ display:block;
+ color:#b9a6ca;
+ margin-top:5px;
+}
+
+#chat{
+ height:330px;
+ overflow-y:auto;
+ background:#0d0a16;
+ border:1px solid #57347b;
+ border-radius:12px;
+ padding:10px;
+ margin:12px 0;
+}
+
+.msg{
+ max-width:85%;
+ padding:11px;
+ margin:8px 0;
+ border-radius:12px;
+ background:#302044;
+ overflow-wrap:anywhere;
+ white-space:pre-wrap;
+}
+
+.mine{
+ margin-left:auto;
+ background:#7135ad;
+}
+
+.msg small{
+ display:block;
+ color:#e0c8f5;
+ font-size:10px;
+ margin-top:6px;
+}
+
+.row{
+ display:flex;
+ gap:7px;
+ align-items:center;
+}
+
+.row input{
+ flex:1;
+ min-width:0;
+}
+
+.row button{margin-top:0}
+
+#status{
+ text-align:center;
+ color:#d8b4fe;
+ font-size:13px;
+}
+
+#chatTitle{
+ overflow-wrap:anywhere;
+}
+
+.actions{
+ display:flex;
+ gap:8px;
+ margin-top:8px;
+}
+
+.actions button{flex:1}
+
+.danger{
+ background:#8d294f;
+}
+
+.secondary{
+ background:#443252;
+}
+
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ min-height:72px;
+ display:flex;
+ align-items:center;
+ background:#120c20;
+ border-top:1px solid #7135ad;
+ z-index:1000;
+ padding:5px 2px env(safe-area-inset-bottom);
+}
+
+.bottom-nav a{
+ flex:1;
+ min-width:0;
+ text-align:center;
+ text-decoration:none;
+ color:#b9a6ca;
+ font-size:10px;
+ padding:8px 1px;
+ white-space:nowrap;
+}
+
+.bottom-nav a span{
+ display:block;
+ font-size:21px;
+ margin-bottom:5px;
+}
+
+.bottom-nav a.active{
+ color:#d8a4ff;
+ text-shadow:0 0 10px #a855f7;
+}
+
+.note{
+ color:#b9a6ca;
+ font-size:12px;
+ text-align:center;
+ line-height:1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h1>🎉 PAK PARTY</h1>
+<h2>💬 MESSAGES</h2>
+
+<p id="status">Checking login...</p>
+
+<h3>🔍 Find Members</h3>
+
+<input
+ id="search"
+ type="text"
+ maxlength="40"
+ placeholder="Name, username or 7-digit UID"
+>
+
+<button class="full" onclick="searchMembers()">
+SEARCH MEMBERS
+</button>
+
+<div id="members"></div>
+</div>
+
+<div class="card">
+
+<h2 id="chatTitle">Select a Member</h2>
+
+<div class="actions">
+<button class="secondary" onclick="loadMessages()" id="refreshBtn" disabled>
+↻ Refresh
+</button>
+
+<button class="danger" onclick="toggleBlock()" id="blockBtn" disabled>
+Block
+</button>
+</div>
+
+<div id="chat">
+<p class="note">
+Select a member to start a private conversation.
+</p>
+</div>
+
+<div class="row">
+<input
+ id="messageInput"
+ type="text"
+ maxlength="2000"
+ placeholder="Write a message..."
+ disabled
+>
+
+<button
+ id="sendBtn"
+ onclick="sendMessage()"
+ disabled
+>
+SEND
+</button>
+</div>
+
+<p class="note">
+Be respectful. Never share passwords, home addresses,
+phone numbers or other private information.
+</p>
+
+</div>
+
+<nav class="bottom-nav">
+
+<a href="party.html">
+<span>🎙️</span>Party
+</a>
+
+<a href="friends.html">
+<span>🔍</span>Search
+</a>
+
+<a href="create-room.html">
+<span>➕</span>Create
+</a>
+
+<a href="main.html">
+<span>📰</span>Main
+</a>
+
+<a href="messages.html" class="active">
+<span>💬</span>Messages
+</a>
+
+<a href="profile.html">
+<span>👤</span>My Profile
+</a>
+
+</nav>
+
+<script>
+
+const SUPABASE_URL =
+"https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+
+const client = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let currentUser = null;
+let selectedMember = null;
+let isBlocked = false;
+
+const statusBox = document.getElementById("status");
+const chatBox = document.getElementById("chat");
+
+function status(text){
+ statusBox.textContent = text;
+}
+
+function addText(parent,text){
+ const element = document.createElement("p");
+ element.textContent = text;
+ parent.appendChild(element);
+}
+
+function setChatMessage(text){
+ chatBox.replaceChildren();
+ addText(chatBox,text);
+}
+
+async function start(){
+
+ const {data,error} = await client.auth.getSession();
+
+ if(error || !data.session){
+  location.href = "login.html";
+  return;
+ }
+
+ currentUser = data.session.user;
+
+ status("Logged in successfully. 🎉");
+}
+
+async function searchMembers(){
+
+ if(!currentUser)return;
+
+ const term = document.getElementById("search")
+ .value.trim();
+
+ const box = document.getElementById("members");
+ box.replaceChildren();
+
+ if(term.length < 2){
+  status("Enter at least 2 characters.");
+  return;
+ }
+
+ status("Searching members...");
+
+ let query = client
+ .from("profiles")
+ .select("id,member_id,username,display_name")
+ .neq("id",currentUser.id)
+ .limit(20);
+
+ if(/^\d+$/.test(term)){
+
+  query = query.eq("member_id",Number(term));
+
+ }else{
+
+  const safeTerm = term.replace(/[,%()]/g," ").trim();
+
+  if(!safeTerm){
+   status("Please enter a valid search term.");
+   return;
+  }
+
+  query = query.or(
+   "display_name.ilike.%"+safeTerm+
+   "%,username.ilike.%"+safeTerm+"%"
+  );
+ }
+
+ const {data,error} = await query;
+
+ if(error){
+  status("Search error: "+error.message);
+  return;
+ }
+
+ if(!data || data.length === 0){
+  status("No members found.");
+  return;
+ }
+
+ status("Members found: "+data.length);
+
+ data.forEach(member=>{
+
+  const item = document.createElement("div");
+  item.className = "member";
+
+  const name = document.createElement("strong");
+  name.textContent =
+   member.display_name || member.username || "Member";
+
+  const detail = document.createElement("small");
+  detail.textContent =
+   "UID: "+(member.member_id || "Not available");
+
+  item.append(name,detail);
+
+  item.addEventListener("click",()=>{
+   openChat(member);
+  });
+
+  box.appendChild(item);
+ });
+}
+
+async function openChat(member){
+
+ selectedMember = member;
+
+ document.getElementById("chatTitle").textContent =
+  member.display_name || member.username || "Member";
+
+ document.getElementById("messageInput").disabled = false;
+ document.getElementById("refreshBtn").disabled = false;
+ document.getElementById("blockBtn").disabled = false;
+
+ await loadBlockState();
+ await loadMessages();
+}
+
+async function loadBlockState(){
+
+ if(!selectedMember)return;
+
+ const {data,error} = await client
+ .from("user_blocks")
+ .select("blocked_id")
+ .eq("blocker_id",currentUser.id)
+ .eq("blocked_id",selectedMember.id)
+ .maybeSingle();
+
+ if(error){
+  status("Could not check block status.");
+  return;
+ }
+
+ isBlocked = !!data;
+
+ document.getElementById("blockBtn").textContent =
+  isBlocked ? "Unblock" : "Block";
+
+ document.getElementById("sendBtn").disabled = isBlocked;
+ document.getElementById("messageInput").disabled = isBlocked;
+
+}
+
+async function loadMessages(){
+
+ if(!selectedMember || !currentUser)return;
+
+ setChatMessage("Loading messages...");
+
+ const first = await client
+ .from("direct_messages")
+ .select("id,sender_id,receiver_id,message,created_at")
+ .eq("sender_id",currentUser.id)
+ .eq("receiver_id",selectedMember.id)
+ .order("created_at",{ascending:true})
+ .limit(100);
+
+ const second = await client
+ .from("direct_messages")
+ .select("id,sender_id,receiver_id,message,created_at")
+ .eq("sender_id",selectedMember.id)
+ .eq("receiver_id",currentUser.id)
+ .order("created_at",{ascending:true})
+ .limit(100);
+
+ if(first.error || second.error){
+  setChatMessage(
+   "Could not load messages. "+ 
+   (first.error || second.error).message
+  );
+  return;
+ }
+
+ const messages = [
+  ...(first.data || []),
+  ...(second.data || [])
+ ];
+
+ messages.sort((a,b)=>
+  new Date(a.created_at)-new Date(b.created_at)
+ );
+
+ chatBox.replaceChildren();
+
+ if(messages.length === 0){
+  addText(chatBox,"No messages yet. Say hello! 👋");
+  return;
+ }
+
+ messages.slice(-100).forEach(m=>{
+
+  const bubble = document.createElement("div");
+
+  bubble.className = "msg"+
+   (m.sender_id === currentUser.id ? " mine" : "");
+
+  const content = document.createElement("div");
+  content.textContent = m.message;
+
+  const time = document.createElement("small");
+  time.textContent =
+   new Date(m.created_at).toLocaleString();
+
+  bubble.append(content,time);
+  chatBox.appendChild(bubble);
+
+ });
+
+ chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+async function sendMessage(){
+
+ if(!selectedMember || !currentUser || isBlocked)return;
+
+ const input = document.getElementById("messageInput");
+ const text = input.value.trim();
+
+ if(!text){
+  status("Please write a message first.");
+  return;
+ }
+
+ if(text.length > 2000){
+  status("Message is too long.");
+  return;
+ }
+
+ const sendButton = document.getElementById("sendBtn");
+ sendButton.disabled = true;
+
+ const {error} = await client
+ .from("direct_messages")
+ .insert({
+  sender_id:currentUser.id,
+  receiver_id:selectedMember.id,
+  message:text
+ });
+
+ if(error){
+  status("Message not sent: "+error.message);
+  sendButton.disabled = false;
+  return;
+ }
+
+ input.value = "";
+
+ status("Message sent! 💜");
+
+ await loadMessages();
+
+ sendButton.disabled = isBlocked;
+}
+
+async function toggleBlock(){
+
+ if(!selectedMember || !currentUser)return;
+
+ const button = document.getElementById("blockBtn");
+ button.disabled = true;
+
+ if(!isBlocked){
+
+  const confirmed = confirm(
+   "Block this member? You will not be able to send messages to them."
+  );
+
+  if(!confirmed){
+   button.disabled = false;
+   return;
+  }
+
+  const {error} = await client
+   .from("user_blocks")
+   .insert({
+    blocker_id:currentUser.id,
+    blocked_id:selectedMember.id
+   });
+
+  if(error){
+   status("Block error: "+error.message);
+   button.disabled = false;
+   return;
+  }
+
+  isBlocked = true;
+  status("Member blocked.");
+
+ }else{
+
+  const {error} = await client
+   .from("user_blocks")
+   .delete()
+   .eq("blocker_id",currentUser.id)
+   .eq("blocked_id",selectedMember.id);
+
+  if(error){
+   status("Unblock error: "+error.message);
+   button.disabled = false;
+   return;
+  }
+
+  isBlocked = false;
+  status("Member unblocked.");
+ }
+
+ button.textContent = isBlocked ? "Unblock" : "Block";
+
+ document.getElementById("messageInput").disabled = isBlocked;
+ document.getElementById("sendBtn").disabled = isBlocked;
+
+ button.disabled = false;
+
+}
+
+document.getElementById("messageInput")
+.addEventListener("keydown",event=>{
+ if(event.key === "Enter"){
+  sendMessage();
+ }
+});
+
+start();
+
+</script>
+
+</body>
+</html>
+  
