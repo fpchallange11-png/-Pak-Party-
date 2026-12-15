@@ -29,11 +29,7 @@ body{
  box-shadow:0 0 20px #7135ad44;
 }
 
-h1,h2{
- text-align:center;
- color:#c084fc;
-}
-
+h1,h2{text-align:center;color:#c084fc}
 h3{color:#d8b4fe}
 
 input{
@@ -79,6 +75,7 @@ button:disabled{
  display:block;
  color:#b9a6ca;
  margin-top:5px;
+ overflow-wrap:anywhere;
 }
 
 #chat{
@@ -132,9 +129,7 @@ button:disabled{
  font-size:13px;
 }
 
-#chatTitle{
- overflow-wrap:anywhere;
-}
+#chatTitle{overflow-wrap:anywhere}
 
 .actions{
  display:flex;
@@ -144,12 +139,14 @@ button:disabled{
 
 .actions button{flex:1}
 
-.danger{
- background:#8d294f;
-}
+.danger{background:#8d294f}
+.secondary{background:#443252}
 
-.secondary{
- background:#443252;
+.note{
+ color:#b9a6ca;
+ font-size:12px;
+ text-align:center;
+ line-height:1.5;
 }
 
 .bottom-nav{
@@ -187,19 +184,15 @@ button:disabled{
  color:#d8a4ff;
  text-shadow:0 0 10px #a855f7;
 }
-
-.note{
- color:#b9a6ca;
- font-size:12px;
- text-align:center;
- line-height:1.5;
-}
 </style>
 </head>
 
 <body>
 
+<!-- HEADER AND MEMBER SEARCH -->
+
 <div class="card">
+
 <h1>🎉 PAK PARTY</h1>
 <h2>💬 MESSAGES</h2>
 
@@ -219,29 +212,67 @@ SEARCH MEMBERS
 </button>
 
 <div id="members"></div>
+
 </div>
+
+<!-- INBOX -->
+
+<div class="card">
+
+<h2>📩 MY INBOX</h2>
+
+<p class="note">
+Your received and sent conversations appear here.
+</p>
+
+<button class="full secondary" onclick="loadInbox()">
+↻ REFRESH INBOX
+</button>
+
+<div id="inbox">
+<p class="note">Loading conversations...</p>
+</div>
+
+</div>
+
+<!-- CHAT -->
 
 <div class="card">
 
 <h2 id="chatTitle">Select a Member</h2>
 
 <div class="actions">
-<button class="secondary" onclick="loadMessages()" id="refreshBtn" disabled>
-↻ Refresh
+
+<button
+ class="secondary"
+ onclick="loadMessages()"
+ id="refreshBtn"
+ disabled
+>
+↻ Refresh Chat
 </button>
 
-<button class="danger" onclick="toggleBlock()" id="blockBtn" disabled>
+<button
+ class="danger"
+ onclick="toggleBlock()"
+ id="blockBtn"
+ disabled
+>
 Block
 </button>
+
 </div>
 
 <div id="chat">
+
 <p class="note">
-Select a member to start a private conversation.
+Select a member or open a conversation from your Inbox.
 </p>
+
 </div>
 
 <div class="row">
+
 <input
  id="messageInput"
  type="text"
@@ -257,6 +288,7 @@ Select a member to start a private conversation.
 >
 SEND
 </button>
+
 </div>
 
 <p class="note">
@@ -265,6 +297,8 @@ phone numbers or other private information.
 </p>
 
 </div>
+
+<!-- BOTTOM NAVIGATION -->
 
 <nav class="bottom-nav">
 
@@ -310,6 +344,7 @@ const client = window.supabase.createClient(
 let currentUser = null;
 let selectedMember = null;
 let isBlocked = false;
+let refreshBusy = false;
 
 const statusBox = document.getElementById("status");
 const chatBox = document.getElementById("chat");
@@ -329,6 +364,8 @@ function setChatMessage(text){
  addText(chatBox,text);
 }
 
+// LOGIN
+
 async function start(){
 
  const {data,error} = await client.auth.getSession();
@@ -341,7 +378,12 @@ async function start(){
  currentUser = data.session.user;
 
  status("Logged in successfully. 🎉");
+
+ await loadInbox();
+
 }
+
+// SEARCH MEMBERS
 
 async function searchMembers(){
 
@@ -419,8 +461,126 @@ async function searchMembers(){
   });
 
   box.appendChild(item);
+
  });
 }
+
+// INBOX
+
+async function loadInbox(){
+
+ if(!currentUser || refreshBusy)return;
+
+ refreshBusy = true;
+
+ const box = document.getElementById("inbox");
+ box.replaceChildren();
+
+ const {data:messages,error} = await client
+ .from("direct_messages")
+ .select("id,sender_id,receiver_id,message,created_at")
+ .or(
+  "sender_id.eq."+currentUser.id+
+  ",receiver_id.eq."+currentUser.id
+ )
+ .order("created_at",{ascending:false})
+ .limit(200);
+
+ if(error){
+  addText(box,"Inbox error: "+error.message);
+  refreshBusy = false;
+  return;
+ }
+
+ if(!messages || messages.length===0){
+  addText(box,"📩 No conversations yet. Search a member to start chatting.");
+  refreshBusy = false;
+  return;
+ }
+
+ // Get the latest message for each conversation.
+
+ const latest = {};
+
+ messages.forEach(m=>{
+
+  const otherId =
+   m.sender_id === currentUser.id
+   ? m.receiver_id
+   : m.sender_id;
+
+  if(!latest[otherId]){
+   latest[otherId] = m;
+  }
+
+ });
+
+ const ids = Object.keys(latest);
+
+ const {data:profiles,error:profileError} = await client
+  .from("profiles")
+  .select("id,member_id,username,display_name")
+  .in("id",ids);
+
+ if(profileError){
+  addText(box,"Could not load member names: "+profileError.message);
+  refreshBusy = false;
+  return;
+ }
+
+ const profileMap = {};
+
+ (profiles || []).forEach(p=>{
+  profileMap[p.id] = p;
+ });
+
+ ids.forEach(id=>{
+
+  const p = profileMap[id];
+  const m = latest[id];
+
+  const item = document.createElement("div");
+  item.className = "member";
+
+  const name = document.createElement("strong");
+  name.textContent =
+   p
+   ? (p.display_name || p.username || "Member")
+   : "Member";
+
+  const uid = document.createElement("small");
+  uid.textContent =
+   "UID: "+(p && p.member_id ? p.member_id : "Not available");
+
+  const preview = document.createElement("small");
+
+  preview.textContent =
+   (m.sender_id === currentUser.id ? "You: " : "")+
+   m.message;
+
+  const time = document.createElement("small");
+  time.textContent =
+   new Date(m.created_at).toLocaleString();
+
+  item.append(name,uid,preview,time);
+
+  item.addEventListener("click",()=>{
+   if(p){
+    openChat(p);
+   }else{
+    status("This member profile could not be found.");
+   }
+  });
+
+  box.appendChild(item);
+
+ });
+
+ refreshBusy = false;
+
+}
+
+// OPEN CHAT
 
 async function openChat(member){
 
@@ -435,7 +595,10 @@ async function openChat(member){
 
  await loadBlockState();
  await loadMessages();
+
 }
+
+// BLOCK STATUS
 
 async function loadBlockState(){
 
@@ -463,11 +626,15 @@ async function loadBlockState(){
 
 }
 
-async function loadMessages(){
+// LOAD CHAT MESSAGES
+
+async function loadMessages(silent=false){
 
  if(!selectedMember || !currentUser)return;
 
- setChatMessage("Loading messages...");
+ if(!silent){
+  setChatMessage("Loading messages...");
+ }
 
  const first = await client
  .from("direct_messages")
@@ -486,10 +653,14 @@ async function loadMessages(){
  .limit(100);
 
  if(first.error || second.error){
-  setChatMessage(
-   "Could not load messages. "+ 
-   (first.error || second.error).message
-  );
+
+  if(!silent){
+   setChatMessage(
+    "Could not load messages. "+
+    (first.error || second.error).message
+   );
+  }
+
   return;
  }
 
@@ -529,7 +700,10 @@ async function loadMessages(){
  });
 
  chatBox.scrollTop = chatBox.scrollHeight;
+
 }
+
+// SEND MESSAGE
 
 async function sendMessage(){
 
@@ -567,12 +741,16 @@ async function sendMessage(){
 
  input.value = "";
 
- status("Message sent! 💜");
+ status("Message sent successfully! 💜");
 
  await loadMessages();
+ await loadInbox();
 
  sendButton.disabled = isBlocked;
+
 }
+
+// BLOCK AND UNBLOCK
 
 async function toggleBlock(){
 
@@ -635,12 +813,33 @@ async function toggleBlock(){
 
 }
 
+// SEND WITH ENTER KEY
+
 document.getElementById("messageInput")
 .addEventListener("keydown",event=>{
+
  if(event.key === "Enter"){
+  event.preventDefault();
   sendMessage();
  }
+
 });
+
+// AUTO REFRESH EVERY 10 SECONDS
+
+setInterval(async()=>{
+
+ if(!currentUser)return;
+
+ await loadInbox();
+
+ if(selectedMember){
+  await loadMessages(true);
+ }
+
+},10000);
+
+// START APP
 
 start();
 
@@ -648,4 +847,3 @@ start();
 
 </body>
 </html>
-  
