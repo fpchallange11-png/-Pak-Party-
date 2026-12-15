@@ -1,1 +1,249 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAK PARTY - My Profile</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#090711;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;padding:18px;
+}
+.page{max-width:480px;margin:auto}
+.top{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:20px;
+}
+.logo{font-size:23px;color:#d5a4ff;font-weight:bold}
+.navbtn{
+ color:white;text-decoration:none;
+ background:#29183d;padding:10px 14px;
+ border-radius:20px;font-size:13px;
+}
+.profile{
+ background:linear-gradient(145deg,#241437,#100c1b);
+ border:1px solid #70409c;border-radius:22px;
+ padding:25px 18px;text-align:center;
+ animation:show .7s ease;
+ box-shadow:0 0 25px #7029a733;
+}
+@keyframes show{
+ from{opacity:0;transform:translateY(18px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.avatar{
+ width:125px;height:125px;border-radius:50%;
+ margin:0 auto 15px;border:4px solid #a855f7;
+ box-shadow:0 0 25px #a855f7;
+ overflow:hidden;background:#302044;
+ display:flex;align-items:center;justify-content:center;
+ font-size:48px;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.gold{border-color:#fbbf24;box-shadow:0 0 25px #fbbf24}
+.avatar.pink{border-color:#f472b6;box-shadow:0 0 25px #f472b6}
+h1{font-size:24px;color:#e3c1ff;margin:8px}
+.badge{
+ display:inline-block;background:#57317b;
+ color:#f1d9ff;padding:6px 13px;
+ border-radius:20px;font-size:12px;margin:7px;
+}
+.bio{color:#d0c1df;line-height:1.7;margin:13px 0}
+.id{
+ color:#bda7d2;font-size:12px;
+ overflow-wrap:anywhere;margin:12px 0;
+}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:9px;margin-top:20px;
+}
+.stat{
+ background:#100b19;border:1px solid #59347b;
+ padding:15px 5px;border-radius:13px;
+}
+.stat strong{display:block;color:#d5a4ff;font-size:20px}
+.stat span{font-size:11px;color:#c4b5d3}
+.section{
+ margin-top:18px;padding:19px;
+ background:#171126;border:1px solid #57347a;
+ border-radius:17px;
+}
+h2{font-size:17px;color:#d5a4ff;margin-bottom:15px}
+.gifts{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:9px;text-align:center;
+}
+.gift{
+ background:#0d0915;border-radius:12px;
+ padding:13px 3px;border:1px solid #48305f;
+}
+.gift div{font-size:27px}
+.gift span{font-size:10px;color:#d7c3e9}
+.actions{display:grid;gap:10px;margin-top:18px}
+button{
+ border:0;border-radius:12px;padding:14px;
+ color:white;font-size:14px;font-weight:bold;
+ background:linear-gradient(90deg,#813bce,#bd67ff);
+ cursor:pointer;
+}
+button:active{transform:scale(.97)}
+.secondary{background:#30203f}
+#message{text-align:center;color:#d8b4fe;margin-top:13px}
+footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+<div class="top">
+ <div class="logo">👑 PAK PARTY</div>
+ <a href="index.html" class="navbtn">HOME</a>
+</div>
+
+<div class="profile">
+ <div class="avatar" id="avatar">👤</div>
+
+ <h1 id="name">Loading Profile...</h1>
+ <span class="badge">✨ PARTY MEMBER</span>
+
+ <p class="bio" id="bio">Welcome to my profile!</p>
+ <p class="id">🆔 User ID: <span id="userid">Loading...</span></p>
+
+ <div class="stats">
+  <div class="stat">
+   <strong>0</strong>
+   <span>Friends</span>
+  </div>
+  <div class="stat">
+   <strong>0</strong>
+   <span>Followers</span>
+  </div>
+  <div class="stat">
+   <strong>0</strong>
+   <span>Following</span>
+  </div>
+ </div>
+</div>
+
+<div class="section">
+ <h2>🎁 My Gift Gallery</h2>
+ <div class="gifts">
+  <div class="gift"><div>🌹</div><span>Rose</span></div>
+  <div class="gift"><div>❤️</div><span>Love</span></div>
+  <div class="gift"><div>👑</div><span>Crown</span></div>
+  <div class="gift"><div>🚗</div><span>Car</span></div>
+ </div>
+ <p style="color:#a997ba;font-size:11px;margin-top:12px">
+ Demo gift gallery — actual received gifts will be connected later.
+ </p>
+</div>
+
+<div class="actions">
+ <button onclick="location.href='dashboard.html'">
+ ✏️ EDIT MY PROFILE
+ </button>
+ <button class="secondary" onclick="location.href='index.html'">
+ 🏠 HOME
+ </button>
+ <button class="secondary" onclick="logout()">
+ LOGOUT
+ </button>
+</div>
+
+<div id="message"></div>
+
+<footer>👑 PAK PARTY • Your Friends • Your World</footer>
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+
+const client=window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
+
+async function loadProfile(){
+ const {data,error}=await client.auth.getSession();
+
+ if(error || !data.session){
+  location.href="login.html";
+  return;
+ }
+
+ const user=data.session.user;
+
+ document.getElementById("userid").textContent=user.id;
+
+ const {data:profile,error:profileError}=await client
+ .from("profiles")
+ .select("*")
+ .eq("id",user.id)
+ .maybeSingle();
+
+ if(profileError){
+  document.getElementById("message").textContent=
+  profileError.message;
+  return;
+ }
+
+ if(!profile){
+  document.getElementById("name").textContent=
+  user.user_metadata?.username || "Party Member";
+  return;
+ }
+
+ document.getElementById("name").textContent=
+ profile.display_name || profile.username ||
+ user.user_metadata?.username || "Party Member";
+
+ document.getElementById("bio").textContent=
+ profile.bio || "Welcome to my PAK PARTY profile!";
+
+ const avatar=document.getElementById("avatar");
+
+ if(profile.avatar_url){
+  const img=document.createElement("img");
+  img.src=profile.avatar_url;
+  img.alt="Profile Photo";
+  avatar.textContent="";
+  avatar.appendChild(img);
+ }
+
+ avatar.className="avatar "+
+ (profile.avatar_frame || "none");
+
+ const bg=profile.profile_background;
+
+ if(bg==="dark"){
+  document.querySelector(".profile").style.background=
+  "linear-gradient(145deg,#171717,#080808)";
+ }else if(bg==="pink"){
+  document.querySelector(".profile").style.background=
+  "linear-gradient(145deg,#552044,#211020)";
+ }
+}
+
+async function logout(){
+ const {error}=await client.auth.signOut();
+ if(error){
+  document.getElementById("message").textContent=error.message;
+  return;
+ }
+ location.href="login.html";
+}
+
+loadProfile();
+</script>
+</body>
+</html>
