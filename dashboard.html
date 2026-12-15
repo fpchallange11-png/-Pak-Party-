@@ -4,58 +4,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PAK PARTY Profile</title>
+<title>PAK PARTY Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;padding:20px;background:#090711;color:white;
+ margin:0;
+ padding:20px 15px 100px;
+ background:#090711;
+ color:white;
  font-family:Arial,sans-serif;
 }
+
 .card{
- max-width:440px;margin:20px auto;
- padding:24px;background:#171126;
- border:1px solid #7135ad;border-radius:20px;
+ max-width:440px;
+ margin:20px auto;
+ padding:24px;
+ background:#171126;
+ border:1px solid #7135ad;
+ border-radius:20px;
  box-shadow:0 0 25px #7135ad44;
  animation:appear .7s ease;
 }
+
 @keyframes appear{
  from{opacity:0;transform:translateY(20px)}
  to{opacity:1;transform:translateY(0)}
 }
+
 h1,h2{text-align:center;color:#c084fc}
+
 .avatar{
  width:115px;height:115px;border-radius:50%;
- margin:15px auto;display:flex;align-items:center;
+ margin:15px auto;
+ display:flex;align-items:center;
  justify-content:center;font-size:40px;
  background:#302044;border:4px solid #a855f7;
  overflow:hidden;box-shadow:0 0 22px #a855f7;
 }
+
 .avatar img{width:100%;height:100%;object-fit:cover}
 .avatar.gold{border-color:#fbbf24;box-shadow:0 0 22px #fbbf24}
 .avatar.pink{border-color:#f472b6;box-shadow:0 0 22px #f472b6}
+
 label{display:block;margin-top:15px;color:#d8b4fe}
+
 input,textarea,select{
  width:100%;padding:13px;margin-top:7px;
  background:#0d0a16;color:white;
  border:1px solid #7543a5;border-radius:9px;
  font-size:15px;
 }
+
 textarea{resize:vertical}
+
 button{
  width:100%;padding:14px;margin-top:15px;
  border:0;border-radius:10px;
  background:linear-gradient(90deg,#813bce,#bd67ff);
  color:white;font-weight:bold;font-size:15px;
+ cursor:pointer;
 }
+
 button:active{transform:scale(.97)}
+
 #message{text-align:center;color:#d8b4fe;margin-top:12px}
 .small{text-align:center;color:#b9a6ca;font-size:13px}
+
+/* Bottom Navigation */
+
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ height:72px;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ background:#120c20;
+ border-top:1px solid #7135ad;
+ box-shadow:0 -5px 20px #0008;
+ z-index:1000;
+ padding-bottom:env(safe-area-inset-bottom);
+}
+
+.bottom-nav a{
+ flex:1;
+ text-align:center;
+ text-decoration:none;
+ color:#b9a6ca;
+ font-size:12px;
+ padding:10px 2px;
+ transition:.3s;
+}
+
+.bottom-nav a span{
+ display:block;
+ font-size:23px;
+ margin-bottom:4px;
+}
+
+.bottom-nav a.active{
+ color:#d8a4ff;
+ text-shadow:0 0 12px #a855f7;
+}
+
+.bottom-nav a:active{
+ transform:scale(.90);
+}
 </style>
 </head>
+
 <body>
 
 <div class="card">
+
 <h1>🎉 PAK PARTY</h1>
 <h2>MY PROFILE</h2>
 
@@ -96,9 +162,37 @@ placeholder="Write something about yourself..."></textarea>
 
 <button onclick="location.href='index.html'">HOME</button>
 <button onclick="logout()">LOGOUT</button>
+
 </div>
 
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav">
+
+<a href="dashboard.html" class="active">
+ <span>🏠</span>
+ Main
+</a>
+
+<a href="index.html">
+ <span>🌐</span>
+ Home
+</a>
+
+<a href="friends.html">
+ <span>🔍</span>
+ Search
+</a>
+
+<a href="profile.html">
+ <span>👤</span>
+ My Profile
+</a>
+
+</nav>
+
 <script>
+
 const SUPABASE_URL =
 "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
 
@@ -124,6 +218,7 @@ function showAvatar(url){
 }
 
 async function loadProfile(){
+
  const {data,error}=await client.auth.getSession();
 
  if(error || !data.session){
@@ -145,6 +240,7 @@ async function loadProfile(){
  }
 
  if(profile){
+
   document.getElementById("displayName").value=
    profile.display_name || "";
 
@@ -159,12 +255,14 @@ async function loadProfile(){
 
   avatarUrl=profile.avatar_url;
   showAvatar(avatarUrl);
+
   document.getElementById("avatar").className=
    "avatar "+(profile.avatar_frame || "");
  }
 }
 
 async function uploadPhoto(){
+
  if(!currentUser){
   message("Please login first.");
   return;
@@ -211,6 +309,7 @@ async function uploadPhoto(){
 }
 
 async function saveProfile(){
+
  if(!currentUser)return;
 
  const displayName=
@@ -257,6 +356,7 @@ async function logout(){
 }
 
 loadProfile();
+
 </script>
 </body>
 </html>
