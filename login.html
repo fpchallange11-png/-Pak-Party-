@@ -73,7 +73,10 @@ async function signup(){
  const {data,error} = await client.auth.signUp({
   email,
   password,
-  options:{data:{username}}
+  options:{
+  data:{username},
+  emailRedirectTo:"https://fpchallange11-png.github.io/-Pak-Party-/login.html"
+}
  });
 
  if(error){
