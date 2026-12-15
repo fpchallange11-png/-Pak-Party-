@@ -1,1 +1,104 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAK PARTY - Login</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;justify-content:center;
+ align-items:center;background:#090711;color:white;
+ font-family:Arial,sans-serif;padding:20px
+}
+.card{
+ width:100%;max-width:390px;background:#171126;
+ padding:28px;border-radius:18px;border:1px solid #7135ad;
+ box-shadow:0 0 25px #54208055
+}
+h1{text-align:center;color:#c084fc}
+p{text-align:center;color:#c4b5d5}
+input,button{
+ width:100%;padding:14px;margin:9px 0;border-radius:9px;
+ font-size:16px
+}
+input{background:#0d0a16;color:white;border:1px solid #69418c}
+button{background:#922ee8;color:white;border:0;font-weight:bold}
+button:active{opacity:.8}
+.small{font-size:14px;color:#d8b4fe}
+#message{min-height:40px;color:#f0abfc;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🎉 PAK PARTY</h1>
+<p>Join the Party Community</p>
+
+<input id="username" placeholder="Your Username">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="signup()">CREATE ACCOUNT</button>
+<button onclick="login()">LOGIN</button>
+
+<p class="small">Welcome to PAK PARTY 💜</p>
+<div id="message"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+
+const client = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+function showMessage(text){
+ document.getElementById("message").textContent = text;
+}
+
+async function signup(){
+ const username = document.getElementById("username").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!username || !email || password.length < 8){
+  showMessage("Enter username, email and password (8+ characters).");
+  return;
+ }
+
+ const {data,error} = await client.auth.signUp({
+  email,
+  password,
+  options:{data:{username}}
+ });
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ showMessage("Account request created! Check your email to verify your account.");
+}
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ const {data,error} = await client.auth.signInWithPassword({
+  email,password
+ });
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ showMessage("Login successful! Welcome to PAK PARTY.");
+}
+</script>
+</body>
+</html>
