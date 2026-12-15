@@ -3,55 +3,98 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PAK PARTY - Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAK PARTY Profile</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;background:#090711;color:white;
- font-family:Arial,sans-serif;display:flex;
- justify-content:center;align-items:center;padding:20px
+ margin:0;padding:20px;background:#090711;color:white;
+ font-family:Arial,sans-serif;
 }
 .card{
- width:100%;max-width:400px;background:#171126;
- padding:28px;border-radius:18px;
- border:1px solid #7135ad;text-align:center;
- box-shadow:0 0 25px #54208055
+ max-width:440px;margin:20px auto;
+ padding:24px;background:#171126;
+ border:1px solid #7135ad;border-radius:20px;
+ box-shadow:0 0 25px #7135ad44;
+ animation:appear .7s ease;
 }
-h1{color:#c084fc}
-.info{
- background:#0d0a16;padding:14px;margin:12px 0;
- border-radius:10px;overflow-wrap:anywhere
+@keyframes appear{
+ from{opacity:0;transform:translateY(20px)}
+ to{opacity:1;transform:translateY(0)}
 }
+h1,h2{text-align:center;color:#c084fc}
+.avatar{
+ width:115px;height:115px;border-radius:50%;
+ margin:15px auto;display:flex;align-items:center;
+ justify-content:center;font-size:40px;
+ background:#302044;border:4px solid #a855f7;
+ overflow:hidden;box-shadow:0 0 22px #a855f7;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.gold{border-color:#fbbf24;box-shadow:0 0 22px #fbbf24}
+.avatar.pink{border-color:#f472b6;box-shadow:0 0 22px #f472b6}
+label{display:block;margin-top:15px;color:#d8b4fe}
+input,textarea,select{
+ width:100%;padding:13px;margin-top:7px;
+ background:#0d0a16;color:white;
+ border:1px solid #7543a5;border-radius:9px;
+ font-size:15px;
+}
+textarea{resize:vertical}
 button{
  width:100%;padding:14px;margin-top:15px;
- background:#922ee8;color:white;border:0;
- border-radius:9px;font-size:16px;font-weight:bold
+ border:0;border-radius:10px;
+ background:linear-gradient(90deg,#813bce,#bd67ff);
+ color:white;font-weight:bold;font-size:15px;
 }
-#message{color:#f0abfc}
+button:active{transform:scale(.97)}
+#message{text-align:center;color:#d8b4fe;margin-top:12px}
+.small{text-align:center;color:#b9a6ca;font-size:13px}
 </style>
 </head>
 <body>
 
 <div class="card">
 <h1>🎉 PAK PARTY</h1>
-<h2>Welcome to Your Dashboard!</h2>
+<h2>MY PROFILE</h2>
 
-<div class="info">
-Username: <span id="username">Loading...</span>
+<div class="avatar" id="avatar">
+ <span>👤</span>
 </div>
 
-<div class="info">
-Email: <span id="email">Loading...</span>
-</div>
+<p class="small">Your Party Profile</p>
 
-<div class="info">
-User ID: <span id="userid">Loading...</span>
-</div>
+<label>Profile Photo</label>
+<input type="file" id="photo" accept="image/*">
+<button onclick="uploadPhoto()">UPLOAD PHOTO</button>
+
+<label>Display Name</label>
+<input id="displayName" maxlength="30" placeholder="Enter your name">
+
+<label>Bio</label>
+<textarea id="bio" maxlength="160" rows="3"
+placeholder="Write something about yourself..."></textarea>
+
+<label>Avatar Frame</label>
+<select id="frame">
+ <option value="none">Default Frame</option>
+ <option value="gold">Golden Frame</option>
+ <option value="pink">Pink Frame</option>
+</select>
+
+<label>Profile Background</label>
+<select id="background">
+ <option value="default">Purple Night</option>
+ <option value="dark">Dark Black</option>
+ <option value="pink">Pink Dream</option>
+</select>
+
+<button onclick="saveProfile()">SAVE PROFILE</button>
 
 <div id="message"></div>
 
+<button onclick="location.href='index.html'">HOME</button>
 <button onclick="logout()">LOGOUT</button>
 </div>
 
@@ -63,43 +106,157 @@ const SUPABASE_KEY =
 "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
 
 const client = window.supabase.createClient(
-SUPABASE_URL, SUPABASE_KEY
+ SUPABASE_URL,SUPABASE_KEY
 );
 
-async function loadDashboard(){
- const {data,error} = await client.auth.getSession();
+let currentUser=null;
+let avatarUrl=null;
+
+function message(text){
+ document.getElementById("message").textContent=text;
+}
+
+function showAvatar(url){
+ const box=document.getElementById("avatar");
+ box.innerHTML=url
+ ? `<img src="${url}" alt="Profile photo">`
+ : "<span>👤</span>";
+}
+
+async function loadProfile(){
+ const {data,error}=await client.auth.getSession();
 
  if(error || !data.session){
-  window.location.href = "login.html";
+  location.href="login.html";
   return;
  }
 
- const user = data.session.user;
+ currentUser=data.session.user;
 
- document.getElementById("username").textContent =
- user.user_metadata?.username || "User";
+ const {data:profile,error:profileError}=await client
+ .from("profiles")
+ .select("*")
+ .eq("id",currentUser.id)
+ .maybeSingle();
 
- document.getElementById("email").textContent =
- user.email || "";
+ if(profileError){
+  message(profileError.message);
+  return;
+ }
 
- document.getElementById("userid").textContent =
- user.id;
+ if(profile){
+  document.getElementById("displayName").value=
+   profile.display_name || "";
+
+  document.getElementById("bio").value=
+   profile.bio || "";
+
+  document.getElementById("frame").value=
+   profile.avatar_frame || "none";
+
+  document.getElementById("background").value=
+   profile.profile_background || "default";
+
+  avatarUrl=profile.avatar_url;
+  showAvatar(avatarUrl);
+  document.getElementById("avatar").className=
+   "avatar "+(profile.avatar_frame || "");
+ }
+}
+
+async function uploadPhoto(){
+ if(!currentUser){
+  message("Please login first.");
+  return;
+ }
+
+ const file=document.getElementById("photo").files[0];
+
+ if(!file){
+  message("Please select a photo.");
+  return;
+ }
+
+ if(!file.type.startsWith("image/")){
+  message("Please select an image file.");
+  return;
+ }
+
+ if(file.size>3*1024*1024){
+  message("Photo must be smaller than 3 MB.");
+  return;
+ }
+
+ message("Uploading photo...");
+
+ const ext=file.name.split(".").pop().toLowerCase();
+ const path=currentUser.id+"/"+Date.now()+"."+ext;
+
+ const {error}=await client.storage
+ .from("avatars")
+ .upload(path,file,{contentType:file.type});
+
+ if(error){
+  message(error.message);
+  return;
+ }
+
+ const {data}=client.storage.from("avatars")
+ .getPublicUrl(path);
+
+ avatarUrl=data.publicUrl;
+ showAvatar(avatarUrl);
+
+ message("Photo uploaded! Now press SAVE PROFILE.");
+}
+
+async function saveProfile(){
+ if(!currentUser)return;
+
+ const displayName=
+ document.getElementById("displayName").value.trim();
+
+ const bioText=
+ document.getElementById("bio").value.trim();
+
+ const frame=
+ document.getElementById("frame").value;
+
+ const background=
+ document.getElementById("background").value;
+
+ if(!displayName){
+  message("Please enter your display name.");
+  return;
+ }
+
+ const {error}=await client.from("profiles")
+ .update({
+  display_name:displayName,
+  bio:bioText,
+  avatar_url:avatarUrl,
+  avatar_frame:frame,
+  profile_background:background
+ })
+ .eq("id",currentUser.id);
+
+ if(error){
+  message(error.message);
+  return;
+ }
+
+ document.getElementById("avatar").className=
+  "avatar "+frame;
+
+ message("Profile saved successfully! 🎉");
 }
 
 async function logout(){
- const {error} = await client.auth.signOut();
-
- if(error){
-  document.getElementById("message").textContent =
-  error.message;
-  return;
- }
-
- window.location.href = "login.html";
+ await client.auth.signOut();
+ location.href="login.html";
 }
 
-loadDashboard();
+loadProfile();
 </script>
-
 </body>
 </html>
