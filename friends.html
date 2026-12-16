@@ -4,110 +4,151 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PAK PARTY - Friends</title>
+<title>PAK PARTY - Main</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:18px 15px 100px;
- background:#090711;color:white;
- font-family:Arial,sans-serif
+ margin:0;
+ padding:18px 15px 100px;
+ background:#090711;
+ color:white;
+ font-family:Arial,sans-serif;
 }
 .page{max-width:500px;margin:auto}
 header{
- display:flex;justify-content:space-between;
- align-items:center;margin-bottom:20px
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:22px;
 }
-.logo{font-size:22px;color:#d5a4ff;font-weight:bold}
-a{text-decoration:none;color:white}
-.navbtn{
- background:#39204e;padding:10px 14px;
- border-radius:20px;font-size:13px
-}
-h1{text-align:center;color:#d5a4ff}
+.logo{font-size:23px;color:#d5a4ff;font-weight:bold}
+h1{text-align:center;color:#d5a4ff;font-size:25px}
 .subtitle{text-align:center;color:#bba9ce;font-size:13px}
 .section{
- color:#d5a4ff;margin-top:24px;
+ color:#d5a4ff;
+ margin-top:25px;
  border-bottom:1px solid #57347a;
- padding-bottom:10px
+ padding-bottom:10px;
 }
 .search{
- width:100%;padding:14px;margin:18px 0;
- background:#171126;color:white;
- border:1px solid #7543a5;border-radius:12px;
- font-size:15px
-}
-.stats{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;margin:20px 0
-}
-.stat{
- background:#171126;border:1px solid #59347b;
- border-radius:13px;padding:13px 4px;
- text-align:center;color:#d5a4ff;cursor:pointer
-}
-.stat strong{display:block;font-size:23px}
-.stat span{font-size:11px}
-.stat.active{
- background:#39204e;border-color:#bd67ff;
- box-shadow:0 0 12px #813bce55
+ width:100%;
+ padding:15px;
+ margin:18px 0;
+ background:#171126;
+ color:white;
+ border:1px solid #7543a5;
+ border-radius:12px;
+ font-size:15px;
+ outline:none;
 }
 .card{
- display:flex;align-items:center;gap:10px;
- padding:12px;margin:10px 0;
- background:#171126;border:1px solid #59347b;
- border-radius:14px
+ display:flex;
+ align-items:center;
+ gap:11px;
+ padding:12px;
+ margin:12px 0;
+ background:#171126;
+ border:1px solid #59347b;
+ border-radius:14px;
 }
 .avatar{
- width:52px;height:52px;border-radius:50%;
- background:#39204e;border:2px solid #a855f7;
- display:flex;align-items:center;justify-content:center;
- overflow:hidden;font-size:22px;flex-shrink:0;
- cursor:pointer
+ width:52px;
+ height:52px;
+ border-radius:50%;
+ background:#39204e;
+ border:2px solid #a855f7;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ font-size:22px;
+ flex-shrink:0;
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
-.details{flex:1;min-width:0;cursor:pointer}
-.details h3{color:#e2c3ff;margin:0 0 6px;font-size:15px}
+.details{flex:1;min-width:0}
+.details h3{
+ color:#e2c3ff;
+ margin:0 0 6px;
+ font-size:15px;
+}
 .details p{
- color:#bcaaca;font-size:11px;
- overflow-wrap:anywhere;margin:4px 0
+ color:#bcaaca;
+ font-size:11px;
+ overflow-wrap:anywhere;
+ margin:4px 0;
 }
 .uid{color:#c084fc!important;font-weight:bold}
-.actions{display:flex;flex-direction:column;gap:6px}
 button{
- border:0;padding:9px 11px;border-radius:9px;
+ border:0;
+ padding:10px 12px;
+ border-radius:9px;
  background:linear-gradient(90deg,#813bce,#bd67ff);
- color:white;font-weight:bold;cursor:pointer;font-size:11px
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ font-size:11px;
 }
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.5}
 .following{background:#49305d}
-.reject{background:#713044}
 .empty{
- color:#bcaaca;text-align:center;
- padding:16px;font-size:13px
+ color:#bcaaca;
+ text-align:center;
+ padding:20px 12px;
+ font-size:13px;
+ background:#171126;
+ border:1px solid #39234d;
+ border-radius:12px;
+ margin-top:12px;
 }
 #message{
- text-align:center;color:#d8b4fe;
- margin:14px 0;font-size:13px;overflow-wrap:anywhere
+ text-align:center;
+ color:#d8b4fe;
+ margin:14px 0;
+ font-size:13px;
+ overflow-wrap:anywhere;
 }
-.panel{display:none}
-.panel.active{display:block}
+.room{
+ background:#171126;
+ border:1px solid #59347b;
+ border-radius:14px;
+ padding:15px;
+ margin:12px 0;
+}
+.room-title{color:#e2c3ff;font-weight:bold}
+.room-info{color:#bcaaca;font-size:12px;margin-top:7px}
 .bottom-nav{
- position:fixed;bottom:0;left:0;width:100%;
- display:flex;justify-content:space-around;
- background:#130d20;border-top:1px solid #59347b;
- padding:8px 3px env(safe-area-inset-bottom);z-index:10
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ display:flex;
+ justify-content:space-around;
+ background:#130d20;
+ border-top:1px solid #59347b;
+ padding:8px 3px env(safe-area-inset-bottom);
+ z-index:10;
 }
 .bottom-nav a{
- background:transparent;text-align:center;
- padding:8px 3px;font-size:11px;flex:1;color:#b9a6ca
+ background:transparent;
+ text-align:center;
+ padding:7px 2px;
+ font-size:11px;
+ flex:1;
+ color:#b9a6ca;
+ text-decoration:none;
 }
 .bottom-nav a.active{color:#d5a4ff}
+.nav-icon{display:block;font-size:21px;margin-bottom:4px}
+.live-plus{
+ font-size:25px;
+ color:#d5a4ff;
+}
 @media(max-width:350px){
  .card{gap:7px;padding:9px}
  .avatar{width:43px;height:43px}
- button{padding:7px;font-size:10px}
+ button{padding:8px;font-size:10px}
 }
 </style>
 </head>
@@ -117,62 +158,58 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <header>
  <div class="logo">PAK PARTY</div>
- <a href="dashboard.html" class="navbtn">MAIN</a>
 </header>
 
-<h1>MY SOCIAL CIRCLE</h1>
-<p class="subtitle">Follow members and make mutual friends.</p>
+<h1>MAIN</h1>
+<p class="subtitle">Find members and explore live rooms.</p>
 
 <div id="message">Loading...</div>
 
-<div class="stats">
- <button class="stat active" id="followingTab" onclick="showPanel('following')">
-  <strong id="followingCount">0</strong>
-  <span>Following</span>
- </button>
-
- <button class="stat" id="followersTab" onclick="showPanel('followers')">
-  <strong id="followersCount">0</strong>
-  <span>Followers</span>
- </button>
-
- <button class="stat" id="friendsTab" onclick="showPanel('friends')">
-  <strong id="friendsCount">0</strong>
-  <span>Friends</span>
- </button>
-</div>
-
-<div id="followingPanel" class="panel active">
- <h2 class="section">People You Follow</h2>
- <div id="followingList"></div>
-</div>
-
-<div id="followersPanel" class="panel">
- <h2 class="section">Your Followers</h2>
- <div id="followersList"></div>
-</div>
-
-<div id="friendsPanel" class="panel">
- <h2 class="section">Your Mutual Friends</h2>
- <div id="friendsList"></div>
-</div>
-
 <h2 class="section">Search Members</h2>
-<input class="search" id="search"
- placeholder="Name, Username or 7-digit UID..."
- maxlength="40">
-<div id="results"></div>
 
-<h2 class="section">Incoming Friend Requests</h2>
-<div id="incomingRequests"></div>
+<input
+ class="search"
+ id="search"
+ placeholder="Search Name, Username or UID..."
+ maxlength="40"
+>
+
+<div id="results">
+ <div class="empty">Search members by their UID or name.</div>
+</div>
+
+<h2 class="section">Online Live Rooms</h2>
+
+<div id="rooms">
+ <div class="empty">
+  No live rooms are available right now.
+ </div>
+</div>
 
 </div>
 
 <nav class="bottom-nav">
- <a href="dashboard.html">Main</a>
- <a href="friends.html" class="active">Search</a>
- <a href="messages.html">Messages</a>
- <a href="profile.html">My Profile</a>
+
+ <a href="profile.html">
+  <span class="nav-icon">♙</span>
+  My Profile
+ </a>
+
+ <a href="messages.html">
+  <span class="nav-icon">▤</span>
+  Messages
+ </a>
+
+ <a href="create-room.html">
+  <span class="nav-icon live-plus">⊕</span>
+  Live
+ </a>
+
+ <a href="friends.html" class="active">
+  <span class="nav-icon">⌂</span>
+  Main
+ </a>
+
 </nav>
 
 <script>
@@ -183,12 +220,12 @@ const SUPABASE_KEY =
 "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
 
 const client=window.supabase.createClient(
- SUPABASE_URL,SUPABASE_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
 let currentUser=null;
 let followingIds=new Set();
-let followerIds=new Set();
 let searchTimer=null;
 
 function showMessage(text){
@@ -197,7 +234,7 @@ function showMessage(text){
 
 function empty(box,text){
  box.replaceChildren();
- const p=document.createElement("p");
+ const p=document.createElement("div");
  p.className="empty";
  p.textContent=text;
  box.appendChild(p);
@@ -207,21 +244,7 @@ function openProfile(id){
  location.href="profile.html?id="+encodeURIComponent(id);
 }
 
-function showPanel(name){
-
- document.querySelectorAll(".panel").forEach(p=>{
-  p.classList.remove("active");
- });
-
- document.querySelectorAll(".stat").forEach(b=>{
-  b.classList.remove("active");
- });
-
- document.getElementById(name+"Panel").classList.add("active");
- document.getElementById(name+"Tab").classList.add("active");
-}
-
-function makeCard(user,showFollow=true){
+function makeCard(user){
 
  const card=document.createElement("div");
  card.className="card";
@@ -233,156 +256,68 @@ function makeCard(user,showFollow=true){
   const img=document.createElement("img");
   img.src=user.avatar_url;
   img.alt="Profile photo";
-  img.onerror=()=>{avatar.textContent="👤"};
+  img.onerror=()=>{
+   avatar.textContent="👤";
+  };
   avatar.appendChild(img);
  }else{
   avatar.textContent="👤";
  }
 
+ avatar.style.cursor="pointer";
+ avatar.onclick=()=>openProfile(user.id);
+
  const details=document.createElement("div");
  details.className="details";
+ details.style.cursor="pointer";
 
  const name=document.createElement("h3");
- name.textContent=user.display_name||user.username||"Party Member";
+ name.textContent=
+  user.display_name||user.username||"Party Member";
 
  const uid=document.createElement("p");
  uid.className="uid";
  uid.textContent="UID: "+(user.member_id??"Not assigned");
 
  const username=document.createElement("p");
- username.textContent=user.username?"@"+user.username:"";
+ username.textContent=
+  user.username?"@"+user.username:"";
 
  details.append(name,uid,username);
-
- avatar.onclick=()=>openProfile(user.id);
  details.onclick=()=>openProfile(user.id);
 
- card.append(avatar,details);
+ const btn=document.createElement("button");
+ updateFollowButton(btn,user.id);
 
- if(showFollow){
+ btn.onclick=()=>toggleFollow(user.id,btn);
 
-  const actions=document.createElement("div");
-  actions.className="actions";
-
-  const btn=document.createElement("button");
-  updateFollowButton(btn,user.id);
-
-  btn.onclick=()=>toggleFollow(user.id,btn);
-
-  actions.appendChild(btn);
-  card.appendChild(actions);
- }
-
+ card.append(avatar,details,btn);
  return card;
 }
 
 function updateFollowButton(button,id){
-
  const following=followingIds.has(id);
-
  button.textContent=following?"FOLLOWING":"FOLLOW";
  button.className=following?"following":"";
 }
 
-async function loadRelationships(){
+async function loadFollowing(){
 
- const [followingResult,followersResult]=await Promise.all([
+ const {data,error}=await client
+  .from("follows")
+  .select("following_id")
+  .eq("follower_id",currentUser.id);
 
-  client.from("follows")
-   .select("following_id")
-   .eq("follower_id",currentUser.id),
-
-  client.from("follows")
-   .select("follower_id")
-   .eq("following_id",currentUser.id)
-
- ]);
-
- if(followingResult.error){
-  showMessage("Following error: "+followingResult.error.message);
-  return false;
- }
-
- if(followersResult.error){
-  showMessage("Followers error: "+followersResult.error.message);
+ if(error){
+  showMessage("Follow data error: "+error.message);
   return false;
  }
 
  followingIds=new Set(
-  (followingResult.data||[]).map(x=>x.following_id)
+  (data||[]).map(x=>x.following_id)
  );
-
- followerIds=new Set(
-  (followersResult.data||[]).map(x=>x.follower_id)
- );
-
- document.getElementById("followingCount").textContent=followingIds.size;
- document.getElementById("followersCount").textContent=followerIds.size;
-
- const mutualIds=[...followingIds].filter(id=>followerIds.has(id));
-
- document.getElementById("friendsCount").textContent=mutualIds.length;
 
  return true;
-}
-
-async function loadProfileCards(ids,box,emptyText){
-
- box.replaceChildren();
-
- if(ids.length===0){
-  empty(box,emptyText);
-  return;
- }
-
- const {data,error}=await client
-  .from("profiles")
-  .select("id,member_id,username,display_name,avatar_url")
-  .in("id",ids);
-
- if(error){
-  empty(box,"Could not load profiles: "+error.message);
-  return;
- }
-
- if(!data||data.length===0){
-  empty(box,"No profiles found.");
-  return;
- }
-
- data.forEach(user=>{
-  box.appendChild(makeCard(user,true));
- });
-}
-
-async function loadAllLists(){
-
- const ok=await loadRelationships();
- if(!ok)return;
-
- const mutualIds=[...followingIds].filter(id=>followerIds.has(id));
-
- await Promise.all([
-
-  loadProfileCards(
-   [...followingIds],
-   document.getElementById("followingList"),
-   "You are not following anyone yet."
-  ),
-
-  loadProfileCards(
-   [...followerIds],
-   document.getElementById("followersList"),
-   "You do not have any followers yet."
-  ),
-
-  loadProfileCards(
-   mutualIds,
-   document.getElementById("friendsList"),
-   "No mutual friends yet. Follow each other to become friends."
-  )
-
- ]);
 }
 
 async function toggleFollow(userId,button){
@@ -402,6 +337,7 @@ async function toggleFollow(userId,button){
   if(error){
    showMessage("Unfollow error: "+error.message);
   }else{
+   followingIds.delete(userId);
    showMessage("Unfollowed successfully.");
   }
 
@@ -417,17 +353,16 @@ async function toggleFollow(userId,button){
   if(error){
    showMessage("Follow error: "+error.message);
   }else{
+   followingIds.add(userId);
    showMessage("Following successfully.");
   }
  }
 
- await loadAllLists();
- await searchUsers(false);
-
+ updateFollowButton(button,userId);
  button.disabled=false;
 }
 
-async function searchUsers(showStatus=true){
+async function searchUsers(){
 
  const term=document.getElementById("search").value.trim();
  const box=document.getElementById("results");
@@ -435,7 +370,7 @@ async function searchUsers(showStatus=true){
  box.replaceChildren();
 
  if(!term){
-  empty(box,"Search by Name, Username or UID.");
+  empty(box,"Search members by their UID or name.");
   return;
  }
 
@@ -446,7 +381,7 @@ async function searchUsers(showStatus=true){
   return;
  }
 
- if(showStatus)showMessage("Searching members...");
+ showMessage("Searching members...");
 
  let query=client
   .from("profiles")
@@ -466,124 +401,21 @@ async function searchUsers(showStatus=true){
 
  if(error){
   showMessage("Search error: "+error.message);
+  empty(box,"Could not search members.");
   return;
  }
 
  if(!data||data.length===0){
+  showMessage("No members found.");
   empty(box,"No members found.");
   return;
  }
 
  data.forEach(user=>{
-  box.appendChild(makeCard(user,true));
+  box.appendChild(makeCard(user));
  });
 
- if(showStatus)showMessage(data.length+" members found.");
-}
-
-async function loadIncomingRequests(){
-
- const box=document.getElementById("incomingRequests");
- box.replaceChildren();
-
- const {data:requests,error}=await client
-  .from("friend_requests")
-  .select("id,sender_id,status,created_at")
-  .eq("receiver_id",currentUser.id)
-  .eq("status","pending")
-  .order("created_at",{ascending:false});
-
- if(error){
-  empty(box,"Could not load requests: "+error.message);
-  return;
- }
-
- if(!requests||requests.length===0){
-  empty(box,"No incoming friend requests.");
-  return;
- }
-
- const ids=requests.map(r=>r.sender_id);
-
- const {data:profiles,error:profileError}=await client
-  .from("profiles")
-  .select("id,member_id,username,display_name")
-  .in("id",ids);
-
- if(profileError){
-  empty(box,"Could not load request profiles.");
-  return;
- }
-
- const map=new Map((profiles||[]).map(p=>[p.id,p]));
-
- requests.forEach(request=>{
-
-  const user=map.get(request.sender_id);
-  const card=document.createElement("div");
-  card.className="card";
-
-  const details=document.createElement("div");
-  details.className="details";
-
-  const name=document.createElement("h3");
-  name.textContent=user
-   ?(user.display_name||user.username||"Member")
-   :"Unknown Member";
-
-  const uid=document.createElement("p");
-  uid.className="uid";
-  uid.textContent="UID: "+(user?.member_id??"Not available");
-
-  details.append(name,uid);
-
-  if(user){
-   details.onclick=()=>openProfile(user.id);
-  }
-
-  const actions=document.createElement("div");
-  actions.className="actions";
-
-  const accept=document.createElement("button");
-  accept.textContent="ACCEPT";
-  accept.onclick=()=>respondToRequest(request.id,"accepted",accept);
-
-  const reject=document.createElement("button");
-  reject.textContent="REJECT";
-  reject.className="reject";
-  reject.onclick=()=>respondToRequest(request.id,"rejected",reject);
-
-  actions.append(accept,reject);
-  card.append(details,actions);
-  box.appendChild(card);
- });
-}
-
-async function respondToRequest(id,newStatus,button){
-
- button.disabled=true;
-
- const {data,error}=await client
-  .from("friend_requests")
-  .update({status:newStatus})
-  .eq("id",id)
-  .eq("receiver_id",currentUser.id)
-  .eq("status","pending")
-  .select("id");
-
- if(error||!data||data.length===0){
-  showMessage("Request update failed: "+(error?.message||"Please refresh."));
-  button.disabled=false;
-  return;
- }
-
- showMessage(
-  newStatus==="accepted"
-   ?"Request accepted. Follow each other to become friends."
-   :"Request rejected."
- );
-
- await loadIncomingRequests();
+ showMessage(data.length+" members found.");
 }
 
 async function start(){
@@ -597,22 +429,20 @@ async function start(){
 
  currentUser=data.session.user;
 
- await loadAllLists();
- await loadIncomingRequests();
+ const ok=await loadFollowing();
 
- empty(
-  document.getElementById("results"),
-  "Search by Name, Username or UID."
- );
+ if(!ok)return;
 
- showMessage("Your social circle is ready.");
+ showMessage("Welcome to PAK PARTY Main.");
 
  document.getElementById("search").addEventListener("input",()=>{
 
   clearTimeout(searchTimer);
-  searchTimer=setTimeout(()=>searchUsers(),400);
+
+  searchTimer=setTimeout(searchUsers,400);
 
  });
+
 }
 
 start();
