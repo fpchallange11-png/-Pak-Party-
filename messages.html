@@ -149,6 +149,8 @@ button:disabled{
  line-height:1.5;
 }
 
+/* ONLY FOUR BOTTOM NAVIGATION OPTIONS */
+
 .bottom-nav{
  position:fixed;
  bottom:0;
@@ -157,6 +159,7 @@ button:disabled{
  min-height:72px;
  display:flex;
  align-items:center;
+ justify-content:space-around;
  background:#120c20;
  border-top:1px solid #7135ad;
  z-index:1000;
@@ -184,6 +187,7 @@ button:disabled{
  color:#d8a4ff;
  text-shadow:0 0 10px #a855f7;
 }
+
 </style>
 </head>
 
@@ -193,12 +197,12 @@ button:disabled{
 
 <div class="card">
 
-<h1>🎉 PAK PARTY</h1>
-<h2>💬 MESSAGES</h2>
+<h1>PAK PARTY</h1>
+<h2>MESSAGES</h2>
 
 <p id="status">Checking login...</p>
 
-<h3>🔍 Find Members</h3>
+<h3>Find Members</h3>
 
 <input
  id="search"
@@ -219,14 +223,14 @@ SEARCH MEMBERS
 
 <div class="card">
 
-<h2>📩 MY INBOX</h2>
+<h2>MY INBOX</h2>
 
 <p class="note">
 Your received and sent conversations appear here.
 </p>
 
 <button class="full secondary" onclick="loadInbox()">
-↻ REFRESH INBOX
+REFRESH INBOX
 </button>
 
 <div id="inbox">
@@ -249,7 +253,7 @@ Your received and sent conversations appear here.
  id="refreshBtn"
  disabled
 >
-↻ Refresh Chat
+Refresh Chat
 </button>
 
 <button
@@ -264,11 +268,9 @@ Block
 </div>
 
 <div id="chat">
-
 <p class="note">
 Select a member or open a conversation from your Inbox.
 </p>
-
 </div>
 
 <div class="row">
@@ -298,55 +300,28 @@ phone numbers or other private information.
 
 </div>
 
-<!-- BOTTOM NAVIGATION -->
+<!-- ONLY FOUR BOTTOM NAVIGATION OPTIONS -->
 
 <nav class="bottom-nav">
 
-  <a href="profile.html">
-    <span>👤</span>
-    My Profile
-  </a>
-
-  <a href="messages.html" class="active">
-    <span>💬</span>
-    Messages
-  </a>
-
-  <a href="create-room.html">
-    <span>+</span>
-    Live
-  </a>
-
-  <a href="friends.html">
-    <span>⌂</span>
-    Main
-  </a>
-
-</nav>
- 
-
-<a href="party.html">
-<span>🎙️</span>Party
-</a>
-
 <a href="friends.html">
-<span>🔍</span>Search
-</a>
-
-<a href="create-room.html">
-<span>➕</span>Create
-</a>
-
-<a href="main.html">
-<span>📰</span>Main
+<span>⌂</span>
+Main
 </a>
 
 <a href="messages.html" class="active">
-<span>💬</span>Messages
+<span>💬</span>
+Messages
+</a>
+
+<a href="create-room.html">
+<span>+</span>
+Live
 </a>
 
 <a href="profile.html">
-<span>👤</span>My Profile
+<span>👤</span>
+My Profile
 </a>
 
 </nav>
@@ -400,7 +375,7 @@ async function start(){
 
  currentUser = data.session.user;
 
- status("Logged in successfully. 🎉");
+ status("Logged in successfully.");
 
  await loadInbox();
 
@@ -516,12 +491,10 @@ async function loadInbox(){
  }
 
  if(!messages || messages.length===0){
-  addText(box,"📩 No conversations yet. Search a member to start chatting.");
+  addText(box,"No conversations yet. Search a member to start chatting.");
   refreshBusy = false;
   return;
  }
-
- // Get the latest message for each conversation.
 
  const latest = {};
 
@@ -660,20 +633,20 @@ async function loadMessages(silent=false){
  }
 
  const first = await client
- .from("direct_messages")
- .select("id,sender_id,receiver_id,message,created_at")
- .eq("sender_id",currentUser.id)
- .eq("receiver_id",selectedMember.id)
- .order("created_at",{ascending:true})
- .limit(100);
+  .from("direct_messages")
+  .select("id,sender_id,receiver_id,message,created_at")
+  .eq("sender_id",currentUser.id)
+  .eq("receiver_id",selectedMember.id)
+  .order("created_at",{ascending:true})
+  .limit(100);
 
  const second = await client
- .from("direct_messages")
- .select("id,sender_id,receiver_id,message,created_at")
- .eq("sender_id",selectedMember.id)
- .eq("receiver_id",currentUser.id)
- .order("created_at",{ascending:true})
- .limit(100);
+  .from("direct_messages")
+  .select("id,sender_id,receiver_id,message,created_at")
+  .eq("sender_id",selectedMember.id)
+  .eq("receiver_id",currentUser.id)
+  .order("created_at",{ascending:true})
+  .limit(100);
 
  if(first.error || second.error){
 
@@ -699,7 +672,7 @@ async function loadMessages(silent=false){
  chatBox.replaceChildren();
 
  if(messages.length === 0){
-  addText(chatBox,"No messages yet. Say hello! 👋");
+  addText(chatBox,"No messages yet. Say hello!");
   return;
  }
 
@@ -764,7 +737,7 @@ async function sendMessage(){
 
  input.value = "";
 
- status("Message sent successfully! 💜");
+ status("Message sent successfully.");
 
  await loadMessages();
  await loadInbox();
