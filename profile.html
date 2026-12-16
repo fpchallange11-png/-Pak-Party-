@@ -9,28 +9,17 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
 body{
  background:#090711;color:white;
  font-family:Arial,sans-serif;
  min-height:100vh;padding:18px 18px 100px;
 }
-
 .page{max-width:480px;margin:auto}
-
 .top{
  display:flex;justify-content:space-between;
  align-items:center;margin-bottom:20px;
 }
-
 .logo{font-size:23px;color:#d5a4ff;font-weight:bold}
-
-.navbtn{
- color:white;text-decoration:none;
- background:#29183d;padding:10px 14px;
- border-radius:20px;font-size:13px;
-}
-
 .profile{
  background:linear-gradient(145deg,#241437,#100c1b);
  border:1px solid #70409c;border-radius:22px;
@@ -38,12 +27,10 @@ body{
  animation:show .7s ease;
  box-shadow:0 0 25px #7029a733;
 }
-
 @keyframes show{
  from{opacity:0;transform:translateY(18px)}
  to{opacity:1;transform:translateY(0)}
 }
-
 .avatar{
  width:125px;height:125px;border-radius:50%;
  margin:0 auto 15px;border:4px solid #a855f7;
@@ -52,77 +39,62 @@ body{
  display:flex;align-items:center;justify-content:center;
  font-size:48px;
 }
-
 .avatar img{width:100%;height:100%;object-fit:cover}
 .avatar.gold{border-color:#fbbf24;box-shadow:0 0 25px #fbbf24}
 .avatar.pink{border-color:#f472b6;box-shadow:0 0 25px #f472b6}
-
 h1{font-size:24px;color:#e3c1ff;margin:8px}
 .username{font-size:13px;color:#bda7d2;margin-top:5px}
-
 .badge{
  display:inline-block;background:#57317b;
  color:#f1d9ff;padding:6px 13px;
  border-radius:20px;font-size:12px;margin:10px 0;
 }
-
 .bio{color:#d0c1df;line-height:1.7;margin:13px 0}
-
 .id{
  color:#bda7d2;font-size:13px;
  overflow-wrap:anywhere;margin:12px 0;
 }
-
 .stats{
- display:grid;grid-template-columns:repeat(2,1fr);
+ display:grid;grid-template-columns:repeat(3,1fr);
  gap:9px;margin-top:20px;
 }
-
 .stat{
  background:#100b19;border:1px solid #59347b;
  padding:15px 5px;border-radius:13px;
 }
-
 .stat strong{display:block;color:#d5a4ff;font-size:22px}
 .stat span{font-size:11px;color:#c4b5d3}
-
 .section{
  margin-top:18px;padding:19px;
  background:#171126;border:1px solid #57347a;
  border-radius:17px;
 }
-
 h2{font-size:17px;color:#d5a4ff;margin-bottom:15px}
-
 .gifts{
  display:grid;grid-template-columns:repeat(4,1fr);
  gap:9px;text-align:center;
 }
-
 .gift{
  background:#0d0915;border-radius:12px;
  padding:13px 3px;border:1px solid #48305f;
 }
-
 .gift div{font-size:27px}
 .gift span{font-size:10px;color:#d7c3e9}
-
 .actions{display:grid;gap:10px;margin-top:18px}
-
 button{
  border:0;border-radius:12px;padding:14px;
  color:white;font-size:14px;font-weight:bold;
  background:linear-gradient(90deg,#813bce,#bd67ff);
  cursor:pointer;
 }
-
 button:disabled{opacity:.5;cursor:not-allowed}
 button:active{transform:scale(.97)}
 .secondary{background:#30203f}
-
-#message{text-align:center;color:#d8b4fe;margin-top:13px;overflow-wrap:anywhere}
+#message{
+ text-align:center;color:#d8b4fe;
+ margin-top:13px;overflow-wrap:anywhere
+}
 footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
-
 .bottom-nav{
  position:fixed;bottom:0;left:0;width:100%;
  min-height:70px;display:flex;
@@ -131,16 +103,13 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
  box-shadow:0 -5px 20px #0008;z-index:1000;
  padding:5px 0 env(safe-area-inset-bottom);
 }
-
 .bottom-nav a{
  flex:1;text-align:center;text-decoration:none;
- color:#b9a6ca;font-size:12px;padding:8px 2px;
+ color:#b9a6ca;font-size:11px;padding:8px 2px;
  background:transparent;
 }
-
 .bottom-nav a span{display:block;font-size:23px;margin-bottom:4px}
 .bottom-nav a.active{color:#d8a4ff}
-
 @media(max-width:350px){
  .gifts{grid-template-columns:repeat(2,1fr)}
 }
@@ -148,27 +117,24 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
 </head>
 
 <body>
-
 <div class="page">
 
 <div class="top">
- <div class="logo">👑 PAK PARTY</div>
- <a href="friends.html" class="navbtn">BACK</a>
+ <div class="logo">PAK PARTY</div>
 </div>
 
 <div class="profile">
-
  <div class="avatar" id="avatar">👤</div>
 
  <h1 id="name">Loading Profile...</h1>
  <p class="username" id="username"></p>
 
- <span class="badge">✨ PARTY MEMBER</span>
+ <span class="badge">PARTY MEMBER</span>
 
  <p class="bio" id="bio">Loading profile information...</p>
 
  <p class="id">
- 🆔 Member UID: <strong id="memberid">Loading...</strong>
+ Member UID: <strong id="memberid">Loading...</strong>
  </p>
 
  <div class="stats">
@@ -183,12 +149,16 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
    <span>Following</span>
   </div>
 
- </div>
+  <div class="stat">
+   <strong id="friends">0</strong>
+   <span>Friends</span>
+  </div>
 
+ </div>
 </div>
 
 <div class="section">
- <h2>🎁 Gift Gallery</h2>
+ <h2>Gift Gallery</h2>
 
  <div class="gifts">
   <div class="gift"><div>🌹</div><span>Rose</span></div>
@@ -209,22 +179,14 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
  </button>
 
  <button id="friendBtn" style="display:none" onclick="sendFriendRequest()">
- ➕ ADD FRIEND
+ ADD FRIEND
  </button>
 
  <button id="editBtn" style="display:none" onclick="location.href='dashboard.html'">
- ✏️ EDIT MY PROFILE
+ EDIT MY PROFILE
  </button>
 
- <button class="secondary" onclick="location.href='friends.html'">
- 🔍 SEARCH MEMBERS
- </button>
-
- <button class="secondary" onclick="location.href='index.html'">
- 🏠 HOME
- </button>
-
- <button class="secondary" onclick="logout()">
+ <button class="secondary" id="logoutBtn" style="display:none" onclick="logout()">
  LOGOUT
  </button>
 
@@ -232,16 +194,29 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
 
 <div id="message"></div>
 
-<footer>👑 PAK PARTY • Your Friends • Your World</footer>
+<footer>PAK PARTY • Your Friends • Your World</footer>
 
 </div>
 
-<div class="bottom-nav">
- <a href="dashboard.html"><span>🏠</span>Main</a>
- <a href="index.html"><span>🌐</span>Home</a>
- <a href="friends.html"><span>🔍</span>Search</a>
- <a href="profile.html" class="active"><span>👤</span>My Profile</a>
-</div>
+<nav class="bottom-nav">
+
+ <a href="profile.html" class="active">
+  <span>♙</span>My Profile
+ </a>
+
+ <a href="messages.html">
+  <span>▤</span>Messages
+ </a>
+
+ <a href="create-room.html">
+  <span>⊕</span>Live
+ </a>
+
+ <a href="friends.html">
+  <span>⌂</span>Main
+ </a>
+
+</nav>
 
 <script>
 const SUPABASE_URL =
@@ -280,8 +255,7 @@ async function loadProfile(){
  const profileId=params.get("id");
  const profileUid=params.get("uid");
 
- let query=client
- .from("profiles")
+ let query=client.from("profiles")
  .select("id,member_id,username,display_name,bio,avatar_url,avatar_frame,profile_background");
 
  if(profileId){
@@ -311,16 +285,16 @@ async function loadProfile(){
  viewedProfile=profile;
 
  document.getElementById("name").textContent=
- profile.display_name || profile.username || "Party Member";
+ profile.display_name||profile.username||"Party Member";
 
  document.getElementById("username").textContent=
- profile.username ? "@"+profile.username : "";
+ profile.username?"@"+profile.username:"";
 
  document.getElementById("bio").textContent=
- profile.bio || "Welcome to my PAK PARTY profile!";
+ profile.bio||"Welcome to my PAK PARTY profile!";
 
  document.getElementById("memberid").textContent=
- profile.member_id || "Not assigned";
+ profile.member_id||"Not assigned";
 
  const avatar=document.getElementById("avatar");
  avatar.replaceChildren();
@@ -329,39 +303,31 @@ async function loadProfile(){
   const img=document.createElement("img");
   img.src=profile.avatar_url;
   img.alt="Member profile photo";
-  img.onerror=()=>{
-   avatar.textContent="👤";
-  };
+  img.onerror=()=>{avatar.textContent="👤"};
   avatar.appendChild(img);
  }else{
   avatar.textContent="👤";
  }
 
  const frame=["gold","pink"].includes(profile.avatar_frame)
- ? profile.avatar_frame : "";
+ ?profile.avatar_frame:"";
 
  avatar.className="avatar "+frame;
 
  const profileBox=document.querySelector(".profile");
 
  if(profile.profile_background==="dark"){
-  profileBox.style.background=
-  "linear-gradient(145deg,#171717,#080808)";
+  profileBox.style.background="linear-gradient(145deg,#171717,#080808)";
  }else if(profile.profile_background==="pink"){
-  profileBox.style.background=
-  "linear-gradient(145deg,#552044,#211020)";
+  profileBox.style.background="linear-gradient(145deg,#552044,#211020)";
  }
 
  const isOwnProfile=profile.id===currentUser.id;
 
- document.getElementById("editBtn").style.display=
- isOwnProfile ? "block":"none";
-
- document.getElementById("followBtn").style.display=
- isOwnProfile ? "none":"block";
-
- document.getElementById("friendBtn").style.display=
- isOwnProfile ? "none":"block";
+ document.getElementById("editBtn").style.display=isOwnProfile?"block":"none";
+ document.getElementById("logoutBtn").style.display=isOwnProfile?"block":"none";
+ document.getElementById("followBtn").style.display=isOwnProfile?"none":"block";
+ document.getElementById("friendBtn").style.display=isOwnProfile?"none":"block";
 
  if(!isOwnProfile){
   await checkFollow();
@@ -375,27 +341,36 @@ async function loadProfile(){
 
 async function loadStats(){
 
- const {count:followers,error:e1}=await client
- .from("follows")
- .select("*",{count:"exact",head:true})
- .eq("following_id",viewedProfile.id);
+ const [followersResult,followingResult]=await Promise.all([
 
- const {count:following,error:e2}=await client
- .from("follows")
- .select("*",{count:"exact",head:true})
- .eq("follower_id",viewedProfile.id);
+  client.from("follows")
+   .select("follower_id")
+   .eq("following_id",viewedProfile.id),
 
- document.getElementById("followers").textContent=
- e1 ? "—" : (followers ?? 0);
+  client.from("follows")
+   .select("following_id")
+   .eq("follower_id",viewedProfile.id)
 
- document.getElementById("following").textContent=
- e2 ? "—" : (following ?? 0);
+ ]);
+
+ if(followersResult.error || followingResult.error){
+  message("Could not load profile counts.");
+  return;
+ }
+
+ const followerIds=new Set((followersResult.data||[]).map(x=>x.follower_id));
+ const followingIds=new Set((followingResult.data||[]).map(x=>x.following_id));
+
+ document.getElementById("followers").textContent=followerIds.size;
+ document.getElementById("following").textContent=followingIds.size;
+
+ const mutualCount=[...followingIds].filter(id=>followerIds.has(id)).length;
+ document.getElementById("friends").textContent=mutualCount;
 }
 
 async function checkFollow(){
 
- const {data,error}=await client
- .from("follows")
+ const {data,error}=await client.from("follows")
  .select("follower_id")
  .eq("follower_id",currentUser.id)
  .eq("following_id",viewedProfile.id)
@@ -409,7 +384,7 @@ async function checkFollow(){
  isFollowing=!!data;
 
  document.getElementById("followBtn").textContent=
- isFollowing ? "✓ FOLLOWING — UNFOLLOW" : "➕ FOLLOW";
+ isFollowing?"FOLLOWING — UNFOLLOW":"FOLLOW";
 }
 
 async function toggleFollow(){
@@ -442,20 +417,16 @@ async function toggleFollow(){
  isFollowing=!isFollowing;
 
  btn.textContent=isFollowing
- ? "✓ FOLLOWING — UNFOLLOW"
- : "➕ FOLLOW";
+ ?"FOLLOWING — UNFOLLOW":"FOLLOW";
 
- message(isFollowing
- ? "You are now following this member! ❤️"
- : "Unfollowed successfully.");
+ message(isFollowing?"Following successfully.":"Unfollowed successfully.");
 
  await loadStats();
 }
 
 async function checkFriendRequest(){
 
- const {data,error}=await client
- .from("friend_requests")
+ const {data,error}=await client.from("friend_requests")
  .select("id,status,sender_id,receiver_id")
  .or(
   "and(sender_id.eq."+currentUser.id+
@@ -470,15 +441,15 @@ async function checkFriendRequest(){
   return;
  }
 
- if(data && data.length){
+ if(data&&data.length){
   const request=data[0];
   const btn=document.getElementById("friendBtn");
 
   if(request.status==="accepted"){
-   btn.textContent="✓ FRIENDS";
+   btn.textContent="REQUEST ACCEPTED";
    btn.disabled=true;
   }else if(request.sender_id===currentUser.id){
-   btn.textContent="✓ REQUEST SENT";
+   btn.textContent="REQUEST SENT";
    btn.disabled=true;
   }else{
    btn.textContent="REQUEST RECEIVED";
@@ -509,14 +480,13 @@ async function sendFriendRequest(){
   return;
  }
 
- if(existing && existing.length){
-  message("A request or friendship already exists.");
+ if(existing&&existing.length){
+  message("A request already exists.");
   btn.disabled=true;
   return;
  }
 
- const {error}=await client
- .from("friend_requests")
+ const {error}=await client.from("friend_requests")
  .insert({
   sender_id:currentUser.id,
   receiver_id:viewedProfile.id,
@@ -529,8 +499,8 @@ async function sendFriendRequest(){
   return;
  }
 
- message("Friend request sent successfully! 🤝");
- btn.textContent="✓ REQUEST SENT";
+ message("Friend request sent successfully.");
+ btn.textContent="REQUEST SENT";
  btn.disabled=true;
 }
 
