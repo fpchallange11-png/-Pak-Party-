@@ -1,82 +1,226 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PAK PARTY - Login</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;min-height:100vh;display:flex;justify-content:center;
- align-items:center;background:#090711;color:white;
- font-family:Arial,sans-serif;padding:20px
+ margin:0;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:#090711;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:20px
 }
+
 .card{
- width:100%;max-width:390px;background:#171126;
- padding:28px;border-radius:18px;border:1px solid #7135ad;
+ width:100%;
+ max-width:390px;
+ background:#171126;
+ padding:28px;
+ border-radius:18px;
+ border:1px solid #7135ad;
  box-shadow:0 0 25px #54208055
 }
+
 h1{text-align:center;color:#c084fc}
 p{text-align:center;color:#c4b5d5}
+
 input,button{
- width:100%;padding:14px;margin:9px 0;border-radius:9px;
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border-radius:9px;
  font-size:16px
 }
-input{background:#0d0a16;color:white;border:1px solid #69418c}
-button{background:#922ee8;color:white;border:0;font-weight:bold}
+
+input{
+ background:#0d0a16;
+ color:white;
+ border:1px solid #69418c
+}
+
+button{
+ background:#922ee8;
+ color:white;
+ border:0;
+ font-weight:bold;
+ cursor:pointer
+}
+
 button:active{opacity:.8}
-.small{font-size:14px;color:#d8b4fe}
-#message{min-height:40px;color:#f0abfc;text-align:center}
+
+.small{
+ font-size:14px;
+ color:#d8b4fe
+}
+
+.link{
+ color:#d8b4fe;
+ text-align:center;
+ cursor:pointer;
+ text-decoration:underline;
+ font-size:14px;
+ margin:12px 0
+}
+
+#message{
+ min-height:45px;
+ color:#f0abfc;
+ text-align:center;
+ font-size:14px
+}
+
+.hidden{display:none}
 </style>
 </head>
+
 <body>
+
 <div class="card">
-<h1>🎉 PAK PARTY</h1>
+
+<h1>PAK PARTY</h1>
 <p>Join the Party Community</p>
 
+<!-- SIGN UP AND LOGIN SECTION -->
+
+<div id="mainSection">
+
 <input id="username" placeholder="Your Username">
+
 <input id="email" type="email" placeholder="Email Address">
+
 <input id="password" type="password" placeholder="Password">
 
 <button onclick="signup()">CREATE ACCOUNT</button>
+
 <button onclick="login()">LOGIN</button>
 
-<p class="small">Welcome to PAK PARTY 💜</p>
+<p class="link" onclick="forgotPassword()">
+Forgot Password?
+</p>
+
+</div>
+
+<!-- FORGOT PASSWORD SECTION -->
+
+<div id="forgotSection" class="hidden">
+
+<p>Enter your registered email address.</p>
+
+<input id="resetEmail" type="email" placeholder="Email Address">
+
+<button onclick="sendResetLink()">SEND RESET LINK</button>
+
+<p class="link" onclick="showLogin()">Back to Login</p>
+
+</div>
+
+<!-- NEW PASSWORD SECTION -->
+
+<div id="newPasswordSection" class="hidden">
+
+<p>Create your new password.</p>
+
+<input id="newPassword" type="password" placeholder="New Password">
+
+<input id="confirmPassword" type="password" placeholder="Confirm New Password">
+
+<button onclick="updatePassword()">SAVE NEW PASSWORD</button>
+
+</div>
+
 <div id="message"></div>
+
+<p class="small">Welcome to PAK PARTY</p>
+
 </div>
 
 <script>
-const SUPABASE_URL = "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+
+const SUPABASE_URL =
+"https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
 
 const client = window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY
 );
 
+const REDIRECT_URL =
+"https://fpchallange11-png.github.io/-Pak-Party-/login.html";
+
+let recoveryMode = window.location.hash.includes("type=recovery");
+
 function showMessage(text){
  document.getElementById("message").textContent = text;
 }
 
-async function signup(){
- const username = document.getElementById("username").value.trim();
+function showSection(section){
+ document.getElementById("mainSection").classList.add("hidden");
+ document.getElementById("forgotSection").classList.add("hidden");
+ document.getElementById("newPasswordSection").classList.add("hidden");
+
+ document.getElementById(section).classList.remove("hidden");
+ showMessage("");
+}
+
+function showLogin(){
+ recoveryMode = false;
+ showSection("mainSection");
+}
+
+function forgotPassword(){
  const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
+
+ if(email){
+  document.getElementById("resetEmail").value = email;
+ }
+
+ showSection("forgotSection");
+}
+
+// CREATE ACCOUNT
+
+async function signup(){
+
+ const username =
+ document.getElementById("username").value.trim();
+
+ const email =
+ document.getElementById("email").value.trim();
+
+ const password =
+ document.getElementById("password").value;
 
  if(!username || !email || password.length < 8){
   showMessage("Enter username, email and password (8+ characters).");
   return;
  }
 
+ showMessage("Creating your account...");
+
  const {data,error} = await client.auth.signUp({
-  email,
-  password,
+
+  email:email,
+  password:password,
+
   options:{
-  data:{username},
-  emailRedirectTo:"https://fpchallange11-png.github.io/-Pak-Party-/login.html"
-}
+   data:{username:username},
+   emailRedirectTo:REDIRECT_URL
+  }
+
  });
 
  if(error){
@@ -84,15 +228,37 @@ async function signup(){
   return;
  }
 
- showMessage("Account request created! Check your email to verify your account.");
+ if(data.session){
+  window.location.href = "dashboard.html";
+  return;
+ }
+
+ showMessage(
+  "Account created! Please check your email and confirm your account. You will be redirected to Dashboard after confirmation."
+ );
+
 }
 
-async function login(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
+// LOGIN
 
- const {data,error} = await client.auth.signInWithPassword({
-  email,password
+async function login(){
+
+ const email =
+ document.getElementById("email").value.trim();
+
+ const password =
+ document.getElementById("password").value;
+
+ if(!email || !password){
+  showMessage("Enter your email and password.");
+  return;
+ }
+
+ showMessage("Logging in...");
+
+ const {error} = await client.auth.signInWithPassword({
+  email:email,
+  password:password
  });
 
  if(error){
@@ -101,7 +267,111 @@ async function login(){
  }
 
  window.location.href = "dashboard.html";
+
 }
+
+// SEND FORGOT PASSWORD EMAIL
+
+async function sendResetLink(){
+
+ const email =
+ document.getElementById("resetEmail").value.trim();
+
+ if(!email){
+  showMessage("Please enter your email address.");
+  return;
+ }
+
+ showMessage("Sending password reset link...");
+
+ const {error} = await client.auth.resetPasswordForEmail(
+  email,
+  {
+   redirectTo:REDIRECT_URL
+  }
+ );
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ showMessage(
+  "If this email belongs to an account, a password reset link will be sent. Please check your inbox."
+ );
+
+}
+
+// SET NEW PASSWORD
+
+async function updatePassword(){
+
+ const password =
+ document.getElementById("newPassword").value;
+
+ const confirmPassword =
+ document.getElementById("confirmPassword").value;
+
+ if(password.length < 8){
+  showMessage("Password must be at least 8 characters.");
+  return;
+ }
+
+ if(password !== confirmPassword){
+  showMessage("Passwords do not match.");
+  return;
+ }
+
+ showMessage("Updating password...");
+
+ const {error} = await client.auth.updateUser({
+  password:password
+ });
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ recoveryMode = false;
+
+ showMessage("Password updated successfully. Opening Dashboard...");
+
+ setTimeout(() => {
+  window.location.href = "dashboard.html";
+ },1500);
+
+}
+
+// HANDLE EMAIL CONFIRMATION AND PASSWORD RECOVERY
+
+client.auth.onAuthStateChange((event,session) => {
+
+ if(event === "PASSWORD_RECOVERY"){
+  recoveryMode = true;
+  showSection("newPasswordSection");
+  showMessage("Enter your new password.");
+  return;
+ }
+
+ if(event === "SIGNED_IN" && session && !recoveryMode){
+  window.location.href = "dashboard.html";
+  return;
+ }
+
+ if(event === "INITIAL_SESSION" && session && !recoveryMode){
+  window.location.href = "dashboard.html";
+ }
+
+});
+
+// OPEN PASSWORD FORM IF RECOVERY LINK IS USED
+
+if(recoveryMode){
+ showSection("newPasswordSection");
+}
+
 </script>
+
 </body>
 </html>
