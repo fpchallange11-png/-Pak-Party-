@@ -9,7 +9,7 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#090711;color:white;font-family:Arial,sans-serif}
+body{margin:0;padding:18px 18px 85px;background:#090711;color:white;font-family:Arial,sans-serif}
 .page{max-width:500px;margin:auto}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .logo{font-size:23px;color:#d5a4ff;font-weight:bold}
@@ -17,9 +17,8 @@ a{color:white;text-decoration:none;background:#39204e;padding:10px 14px;border-r
 h1{text-align:center;color:#d5a4ff}
 .subtitle{text-align:center;color:#bba9ce;font-size:13px}
 .search{width:100%;padding:15px;margin:20px 0;background:#171126;color:white;border:1px solid #7543a5;border-radius:12px;font-size:15px}
-.card{display:flex;align-items:center;gap:12px;padding:14px;margin:12px 0;background:#171126;border:1px solid #59347b;border-radius:15px;animation:show .4s ease}
-@keyframes show{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.avatar{width:65px;height:65px;border-radius:50%;background:#39204e;border:3px solid #a855f7;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:27px;flex-shrink:0}
+.card{display:flex;align-items:center;gap:12px;padding:14px;margin:12px 0;background:#171126;border:1px solid #59347b;border-radius:15px}
+.avatar{width:58px;height:58px;border-radius:50%;background:#39204e;border:3px solid #a855f7;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:24px;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .details{flex:1;min-width:0}
 .details h3{color:#e2c3ff;margin:0 0 7px}
@@ -29,15 +28,19 @@ h1{text-align:center;color:#d5a4ff}
 button{border:0;padding:9px 12px;border-radius:9px;background:linear-gradient(90deg,#813bce,#bd67ff);color:white;font-weight:bold;cursor:pointer;font-size:11px}
 button:disabled{opacity:.6;cursor:not-allowed}
 .following{background:#49305d}
+.reject{background:#713044}
 #message{text-align:center;color:#d8b4fe;margin:15px 0}
 .section{color:#d5a4ff;margin-top:25px;border-bottom:1px solid #57347a;padding-bottom:10px}
 .clickable{cursor:pointer}
-.clickable:active{opacity:.7}
 .bottom-nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;background:#130d20;border-top:1px solid #59347b;padding:10px 4px;z-index:10}
 .bottom-nav a{background:transparent;text-align:center;padding:7px 4px;font-size:11px;flex:1}
 .bottom-nav a.active{color:#d5a4ff}
-body{padding-bottom:85px}
-@media(max-width:380px){.card{gap:8px;padding:10px}.avatar{width:52px;height:52px}button{padding:8px;font-size:10px}}
+.empty{color:#bcaaca;text-align:center;padding:15px;font-size:13px}
+@media(max-width:380px){
+.card{gap:8px;padding:10px}
+.avatar{width:48px;height:48px}
+button{padding:8px;font-size:10px}
+}
 </style>
 </head>
 
@@ -45,32 +48,38 @@ body{padding-bottom:85px}
 <div class="page">
 
 <header>
-<div class="logo">👑 PAK PARTY</div>
+<div class="logo">PAK PARTY</div>
 <a href="index.html">HOME</a>
 </header>
 
-<h1>👥 FIND FRIENDS</h1>
+<h1>FIND FRIENDS</h1>
 <p class="subtitle">Find members by Name, Username or UID!</p>
-
-<input class="search" id="search"
-placeholder="🔍 Search Name, Username or UID..."
-maxlength="40">
 
 <div id="message">Loading...</div>
 
-<h2 class="section">🌍 Members</h2>
+<h2 class="section">Incoming Friend Requests</h2>
+<div id="incomingRequests"></div>
+
+<h2 class="section">My Friends</h2>
+<div id="friendsList"></div>
+
+<h2 class="section">Search Members</h2>
+<input class="search" id="search"
+placeholder="Search Name, Username or UID..."
+maxlength="40">
+
 <div id="results"></div>
 
-<h2 class="section">❤️ People You Follow</h2>
+<h2 class="section">People You Follow</h2>
 <div id="followingList"></div>
 
 </div>
 
 <nav class="bottom-nav">
-<a href="dashboard.html">🏠<br>Main</a>
-<a href="index.html">🌍<br>Home</a>
-<a href="friends.html" class="active">🔍<br>Search</a>
-<a href="profile.html">👤<br>My Profile</a>
+<a href="dashboard.html">Main</a>
+<a href="index.html">Home</a>
+<a href="friends.html" class="active">Search</a>
+<a href="profile.html">My Profile</a>
 </nav>
 
 <script>
@@ -80,321 +89,523 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
 
-const client=window.supabase.createClient(
-SUPABASE_URL,SUPABASE_KEY
+const client = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
-let currentUser=null;
-let followedUsers=new Set();
-let searchTimer=null;
+let currentUser = null;
+let followedUsers = new Set();
+let searchTimer = null;
 
 function showMessage(text){
-document.getElementById("message").textContent=text;
+ document.getElementById("message").textContent = text;
 }
 
-// OPEN MEMBER PROFILE
+function emptyMessage(container,text){
+ const p=document.createElement("p");
+ p.className="empty";
+ p.textContent=text;
+ container.appendChild(p);
+}
+
 function openProfile(userId){
-location.href="profile.html?id="+encodeURIComponent(userId);
+ location.href="profile.html?id="+encodeURIComponent(userId);
 }
 
 // MEMBER CARD
+
 function makeCard(user,showActions=true){
 
-const card=document.createElement("div");
-card.className="card";
+ const card=document.createElement("div");
+ card.className="card";
 
-const avatar=document.createElement("div");
-avatar.className="avatar clickable";
+ const avatar=document.createElement("div");
+ avatar.className="avatar clickable";
 
-if(user.avatar_url){
-const img=document.createElement("img");
-img.src=user.avatar_url;
-img.alt="Profile photo";
-avatar.appendChild(img);
-}else{
-avatar.textContent="👤";
+ if(user.avatar_url){
+  const img=document.createElement("img");
+  img.src=user.avatar_url;
+  img.alt="Profile photo";
+  avatar.appendChild(img);
+ }else{
+  avatar.textContent="👤";
+ }
+
+ const details=document.createElement("div");
+ details.className="details clickable";
+
+ const name=document.createElement("h3");
+ name.textContent=user.display_name || user.username || "Party Member";
+
+ const uid=document.createElement("p");
+ uid.className="uid";
+ uid.textContent="UID: "+(user.member_id ?? "Not assigned");
+
+ const bio=document.createElement("p");
+ bio.textContent=user.bio || "PAK PARTY Member";
+
+ details.append(name,uid,bio);
+
+ avatar.onclick=()=>openProfile(user.id);
+ details.onclick=()=>openProfile(user.id);
+
+ card.append(avatar,details);
+
+ if(showActions){
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const followBtn=document.createElement("button");
+  const isFollowing=followedUsers.has(user.id);
+
+  followBtn.textContent=isFollowing?"FOLLOWING":"FOLLOW";
+
+  if(isFollowing)followBtn.className="following";
+
+  followBtn.onclick=()=>{
+   toggleFollow(user.id,followBtn);
+  };
+
+  const friendBtn=document.createElement("button");
+  friendBtn.textContent="ADD FRIEND";
+
+  friendBtn.onclick=()=>{
+   sendRequest(user.id,friendBtn);
+  };
+
+  actions.append(followBtn,friendBtn);
+  card.appendChild(actions);
+ }
+
+ return card;
 }
 
-const details=document.createElement("div");
-details.className="details clickable";
+// LOAD FOLLOWING IDS
 
-const name=document.createElement("h3");
-name.textContent=user.display_name || user.username || "Party Member";
-
-const uid=document.createElement("p");
-uid.className="uid";
-uid.textContent="UID: "+(user.member_id ?? "Not assigned");
-
-const bio=document.createElement("p");
-bio.textContent=user.bio || "PAK PARTY Member";
-
-details.append(name,uid,bio);
-
-avatar.addEventListener("click",()=>openProfile(user.id));
-details.addEventListener("click",()=>openProfile(user.id));
-
-card.append(avatar,details);
-
-if(showActions){
-
-const actions=document.createElement("div");
-actions.className="actions";
-
-const followBtn=document.createElement("button");
-const isFollowing=followedUsers.has(user.id);
-
-followBtn.textContent=isFollowing?"FOLLOWING":"FOLLOW";
-
-if(isFollowing)followBtn.className="following";
-
-followBtn.onclick=()=>{
-toggleFollow(user.id,followBtn);
-};
-
-const friendBtn=document.createElement("button");
-friendBtn.textContent="ADD FRIEND";
-friendBtn.className="following";
-
-friendBtn.onclick=()=>{
-sendRequest(user.id,friendBtn);
-};
-
-actions.append(followBtn,friendBtn);
-card.appendChild(actions);
-}
-
-return card;
-}
-
-// LOAD FOLLOWING
 async function loadFollowing(){
 
-const {data,error}=await client
-.from("follows")
-.select("following_id")
-.eq("follower_id",currentUser.id);
+ const {data,error}=await client
+ .from("follows")
+ .select("following_id")
+ .eq("follower_id",currentUser.id);
 
-if(error){
-showMessage(error.message);
-return;
-}
+ if(error){
+  showMessage("Following error: "+error.message);
+  return;
+ }
 
-followedUsers=new Set(
-(data||[]).map(item=>item.following_id)
-);
-}
-
-// SEARCH MEMBERS
-async function searchUsers(){
-
-const term=document.getElementById("search").value.trim();
-const results=document.getElementById("results");
-
-results.replaceChildren();
-
-if(!term){
-results.textContent="Search by Name, Username or UID.";
-showMessage("Welcome! Search for a member.");
-return;
-}
-
-const safeTerm=term.replace(/[,%()]/g,"");
-
-if(!safeTerm){
-results.textContent="Please enter a valid search.";
-return;
-}
-
-showMessage("Searching...");
-
-let query=client
-.from("profiles")
-.select("id,member_id,username,display_name,bio,avatar_url,avatar_frame");
-
-if(/^\d+$/.test(safeTerm)){
-
-query=query.eq("member_id",Number(safeTerm));
-
-}else{
-
-query=query.or(
-"display_name.ilike.%"+safeTerm+"%,username.ilike.%"+safeTerm+"%"
-);
-
-}
-
-const {data,error}=await query.limit(30);
-
-if(error){
-showMessage("Search error: "+error.message);
-return;
-}
-
-const users=(data||[]).filter(
-user=>user.id!==currentUser.id
-);
-
-if(users.length===0){
-results.textContent="No members found.";
-}else{
-users.forEach(user=>{
-results.appendChild(makeCard(user));
-});
-}
-
-showMessage(users.length+" members found.");
+ followedUsers=new Set(
+  (data||[]).map(item=>item.following_id)
+ );
 }
 
 // FOLLOW / UNFOLLOW
+
 async function toggleFollow(userId,button){
 
-button.disabled=true;
+ button.disabled=true;
 
-if(followedUsers.has(userId)){
+ if(followedUsers.has(userId)){
 
-const {error}=await client
-.from("follows")
-.delete()
-.eq("follower_id",currentUser.id)
-.eq("following_id",userId);
+  const {error}=await client
+  .from("follows")
+  .delete()
+  .eq("follower_id",currentUser.id)
+  .eq("following_id",userId);
 
-if(error){
-showMessage(error.message);
-}else{
-followedUsers.delete(userId);
-button.textContent="FOLLOW";
-button.className="";
-showMessage("Unfollowed successfully.");
-}
+  if(error){
+   showMessage(error.message);
+  }else{
+   followedUsers.delete(userId);
+   button.textContent="FOLLOW";
+   button.className="";
+   showMessage("Unfollowed successfully.");
+  }
 
-}else{
+ }else{
 
-const {error}=await client
-.from("follows")
-.insert({
-follower_id:currentUser.id,
-following_id:userId
-});
+  const {error}=await client
+  .from("follows")
+  .insert({
+   follower_id:currentUser.id,
+   following_id:userId
+  });
 
-if(error){
-showMessage(error.message);
-}else{
-followedUsers.add(userId);
-button.textContent="FOLLOWING";
-button.className="following";
-showMessage("Following successfully! ❤️");
-}
+  if(error){
+   showMessage(error.message);
+  }else{
+   followedUsers.add(userId);
+   button.textContent="FOLLOWING";
+   button.className="following";
+   showMessage("Following successfully.");
+  }
+ }
 
-}
-
-button.disabled=false;
-await loadFollowingList();
+ button.disabled=false;
+ await loadFollowingList();
 }
 
 // SEND FRIEND REQUEST
+
 async function sendRequest(userId,button){
 
-button.disabled=true;
+ button.disabled=true;
 
-const {data:existing,error:checkError}=await client
-.from("friend_requests")
-.select("id,status")
-.or(
-"and(sender_id.eq."+currentUser.id+
-",receiver_id.eq."+userId+
-"),and(sender_id.eq."+userId+
-",receiver_id.eq."+currentUser.id+")"
-)
-.limit(1);
+ const {data:existing,error:checkError}=await client
+ .from("friend_requests")
+ .select("id,status")
+ .or(
+  "and(sender_id.eq."+currentUser.id+
+  ",receiver_id.eq."+userId+
+  "),and(sender_id.eq."+userId+
+  ",receiver_id.eq."+currentUser.id+")"
+ )
+ .limit(1);
 
-if(checkError){
-showMessage(checkError.message);
-button.disabled=false;
-return;
+ if(checkError){
+  showMessage(checkError.message);
+  button.disabled=false;
+  return;
+ }
+
+ if(existing && existing.length){
+
+  const status=existing[0].status;
+
+  if(status==="accepted"){
+   showMessage("You are already friends.");
+  }else if(status==="pending"){
+   showMessage("A friend request already exists.");
+  }else{
+   showMessage("A previous request already exists. Contact support if you need to send it again.");
+  }
+
+  button.disabled=false;
+  return;
+ }
+
+ const {error}=await client
+ .from("friend_requests")
+ .insert({
+  sender_id:currentUser.id,
+  receiver_id:userId,
+  status:"pending"
+ });
+
+ if(error){
+  showMessage("Request error: "+error.message);
+ }else{
+  button.textContent="REQUEST SENT";
+  showMessage("Friend request sent successfully.");
+ }
+
+ button.disabled=false;
 }
 
-if(existing && existing.length){
-showMessage("A friend request or friendship already exists.");
-button.disabled=false;
-return;
+// LOAD INCOMING REQUESTS
+
+async function loadIncomingRequests(){
+
+ const box=document.getElementById("incomingRequests");
+ box.replaceChildren();
+
+ const {data:requests,error}=await client
+ .from("friend_requests")
+ .select("id,sender_id,status,created_at")
+ .eq("receiver_id",currentUser.id)
+ .eq("status","pending")
+ .order("created_at",{ascending:false});
+
+ if(error){
+  emptyMessage(box,"Could not load requests: "+error.message);
+  return;
+ }
+
+ if(!requests || requests.length===0){
+  emptyMessage(box,"No incoming friend requests.");
+  return;
+ }
+
+ const senderIds=requests.map(r=>r.sender_id);
+
+ const {data:profiles,error:profileError}=await client
+ .from("profiles")
+ .select("id,member_id,username,display_name,bio,avatar_url")
+ .in("id",senderIds);
+
+ if(profileError){
+  emptyMessage(box,"Could not load sender profiles: "+profileError.message);
+  return;
+ }
+
+ const profileMap=new Map(
+  (profiles||[]).map(p=>[p.id,p])
+ );
+
+ requests.forEach(request=>{
+
+  const user=profileMap.get(request.sender_id);
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  const details=document.createElement("div");
+  details.className="details";
+
+  const name=document.createElement("h3");
+  name.textContent=user
+   ? (user.display_name || user.username || "Party Member")
+   : "Unknown Member";
+
+  const uid=document.createElement("p");
+  uid.className="uid";
+  uid.textContent="UID: "+(user?.member_id ?? "Not available");
+
+  details.append(name,uid);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const acceptBtn=document.createElement("button");
+  acceptBtn.textContent="ACCEPT";
+  acceptBtn.onclick=()=>{
+   respondToRequest(request.id,"accepted",acceptBtn);
+  };
+
+  const rejectBtn=document.createElement("button");
+  rejectBtn.textContent="REJECT";
+  rejectBtn.className="reject";
+  rejectBtn.onclick=()=>{
+   respondToRequest(request.id,"rejected",rejectBtn);
+  };
+
+  actions.append(acceptBtn,rejectBtn);
+  card.append(details,actions);
+  box.appendChild(card);
+ });
 }
 
-const {error}=await client
-.from("friend_requests")
-.insert({
-sender_id:currentUser.id,
-receiver_id:userId,
-status:"pending"
-});
+// ACCEPT OR REJECT REQUEST
 
-if(error){
-showMessage(error.message);
-}else{
-button.textContent="REQUEST SENT";
-showMessage("Friend request sent successfully! 🤝");
+async function respondToRequest(requestId,newStatus,button){
+
+ button.disabled=true;
+
+ const {data,error}=await client
+ .from("friend_requests")
+ .update({status:newStatus})
+ .eq("id",requestId)
+ .eq("receiver_id",currentUser.id)
+ .eq("status","pending")
+ .select("id");
+
+ if(error){
+  showMessage("Update error: "+error.message);
+  button.disabled=false;
+  return;
+ }
+
+ if(!data || data.length===0){
+  showMessage("Request was not updated. Please refresh and try again.");
+  button.disabled=false;
+  return;
+ }
+
+ showMessage(
+  newStatus==="accepted"
+   ? "Friend request accepted."
+   : "Friend request rejected."
+ );
+
+ await loadIncomingRequests();
+ await loadFriendsList();
 }
 
-button.disabled=false;
+// LOAD FRIENDS LIST
+
+async function loadFriendsList(){
+
+ const box=document.getElementById("friendsList");
+ box.replaceChildren();
+
+ const {data:sent,error:sentError}=await client
+ .from("friend_requests")
+ .select("receiver_id")
+ .eq("sender_id",currentUser.id)
+ .eq("status","accepted");
+
+ if(sentError){
+  emptyMessage(box,"Friends error: "+sentError.message);
+  return;
+ }
+
+ const {data:received,error:receivedError}=await client
+ .from("friend_requests")
+ .select("sender_id")
+ .eq("receiver_id",currentUser.id)
+ .eq("status","accepted");
+
+ if(receivedError){
+  emptyMessage(box,"Friends error: "+receivedError.message);
+  return;
+ }
+
+ const ids=[
+  ...(sent||[]).map(r=>r.receiver_id),
+  ...(received||[]).map(r=>r.sender_id)
+ ];
+
+ const uniqueIds=[...new Set(ids)].filter(Boolean);
+
+ if(uniqueIds.length===0){
+  emptyMessage(box,"You have no friends yet.");
+  return;
+ }
+
+ const {data:profiles,error}=await client
+ .from("profiles")
+ .select("id,member_id,username,display_name,bio,avatar_url")
+ .in("id",uniqueIds);
+
+ if(error){
+  emptyMessage(box,"Could not load friends: "+error.message);
+  return;
+ }
+
+ if(!profiles || profiles.length===0){
+  emptyMessage(box,"No friend profiles found.");
+  return;
+ }
+
+ profiles.forEach(user=>{
+  box.appendChild(makeCard(user,false));
+ });
 }
 
 // LOAD FOLLOWING LIST
+
 async function loadFollowingList(){
 
-const box=document.getElementById("followingList");
-box.replaceChildren();
+ const box=document.getElementById("followingList");
+ box.replaceChildren();
 
-const ids=[...followedUsers];
+ const ids=[...followedUsers];
 
-if(ids.length===0){
-box.textContent="You are not following anyone yet.";
-return;
+ if(ids.length===0){
+  emptyMessage(box,"You are not following anyone yet.");
+  return;
+ }
+
+ const {data,error}=await client
+ .from("profiles")
+ .select("id,member_id,username,display_name,bio,avatar_url")
+ .in("id",ids);
+
+ if(error){
+  emptyMessage(box,error.message);
+  return;
+ }
+
+ (data||[]).forEach(user=>{
+  box.appendChild(makeCard(user,false));
+ });
 }
 
-const {data,error}=await client
-.from("profiles")
-.select("id,member_id,username,display_name,bio,avatar_url")
-.in("id",ids);
+// SEARCH MEMBERS
 
-if(error){
-box.textContent=error.message;
-return;
-}
+async function searchUsers(){
 
-(data||[]).forEach(user=>{
-box.appendChild(makeCard(user,false));
-});
+ const term=document.getElementById("search").value.trim();
+ const results=document.getElementById("results");
 
+ results.replaceChildren();
+
+ if(!term){
+  emptyMessage(results,"Search by Name, Username or UID.");
+  return;
+ }
+
+ const safeTerm=term.replace(/[,%()]/g,"");
+
+ if(!safeTerm){
+  emptyMessage(results,"Please enter a valid search.");
+  return;
+ }
+
+ showMessage("Searching...");
+
+ let query=client
+ .from("profiles")
+ .select("id,member_id,username,display_name,bio,avatar_url,avatar_frame");
+
+ if(/^\d+$/.test(safeTerm)){
+  query=query.eq("member_id",Number(safeTerm));
+ }else{
+  query=query.or(
+   "display_name.ilike.%"+safeTerm+
+   "%,username.ilike.%"+safeTerm+"%"
+  );
+ }
+
+ const {data,error}=await query.limit(30);
+
+ if(error){
+  showMessage("Search error: "+error.message);
+  return;
+ }
+
+ const users=(data||[]).filter(
+  user=>user.id!==currentUser.id
+ );
+
+ if(users.length===0){
+  emptyMessage(results,"No members found.");
+ }else{
+  users.forEach(user=>{
+   results.appendChild(makeCard(user));
+  });
+ }
+
+ showMessage(users.length+" members found.");
 }
 
 // START APP
+
 async function start(){
 
-const {data,error}=await client.auth.getSession();
+ const {data,error}=await client.auth.getSession();
 
-if(error || !data.session){
-location.href="login.html";
-return;
-}
+ if(error || !data.session){
+  location.href="login.html";
+  return;
+ }
 
-currentUser=data.session.user;
+ currentUser=data.session.user;
 
-await loadFollowing();
-await loadFollowingList();
+ await loadFollowing();
+ await loadIncomingRequests();
+ await loadFriendsList();
+ await loadFollowingList();
 
-showMessage("Welcome! Search by Name, Username or UID.");
+ emptyMessage(
+  document.getElementById("results"),
+  "Search by Name, Username or UID."
+ );
 
-document.getElementById("search").addEventListener("input",()=>{
+ showMessage("Welcome! Your friend requests are ready.");
 
-clearTimeout(searchTimer);
+ document.getElementById("search").addEventListener("input",()=>{
 
-searchTimer=setTimeout(searchUsers,400);
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(searchUsers,400);
 
-});
-
+ });
 }
 
 start();
-</script>
 
+</script>
 </body>
 </html>
