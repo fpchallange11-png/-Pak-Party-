@@ -90,6 +90,11 @@ button{
 button:disabled{opacity:.5;cursor:not-allowed}
 button:active{transform:scale(.97)}
 .secondary{background:#30203f}
+.data-center-btn{
+ background:linear-gradient(90deg,#087c50,#20bd80);
+ border:1px solid #65e6ad;
+ box-shadow:0 0 15px #16a66b44;
+}
 #message{
  text-align:center;color:#d8b4fe;
  margin-top:13px;overflow-wrap:anywhere
@@ -109,9 +114,7 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
  background:transparent;
 }
 .bottom-nav a .nav-icon{
- display:block;
- font-size:23px;
- margin-bottom:4px;
+ display:block;font-size:23px;margin-bottom:4px;
 }
 .bottom-nav a.active{color:#d8a4ff}
 @media(max-width:350px){
@@ -143,41 +146,42 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
  </p>
 
  <div class="stats">
-
   <div class="stat">
    <strong id="followers">0</strong>
    <span>Followers</span>
   </div>
-
   <div class="stat">
    <strong id="following">0</strong>
    <span>Following</span>
   </div>
-
   <div class="stat">
    <strong id="friends">0</strong>
    <span>Friends</span>
   </div>
-
  </div>
 </div>
 
 <div class="section">
  <h2>Gift Gallery</h2>
-
  <div class="gifts">
   <div class="gift"><div>🌹</div><span>Rose</span></div>
   <div class="gift"><div>❤️</div><span>Love</span></div>
   <div class="gift"><div>👑</div><span>Crown</span></div>
   <div class="gift"><div>🚗</div><span>Car</span></div>
  </div>
-
  <p style="color:#a997ba;font-size:11px;margin-top:12px">
  Demo gifts — actual gift history will appear after the gift system is connected.
  </p>
 </div>
 
 <div class="actions">
+
+ <button id="dataCenterBtn"
+ class="data-center-btn"
+ style="display:none"
+ onclick="location.href='data-center.html'">
+ DATA CENTER
+ </button>
 
  <button id="followBtn" style="display:none" onclick="toggleFollow()">
  FOLLOW
@@ -202,29 +206,24 @@ footer{text-align:center;color:#9585a7;font-size:12px;padding:25px}
 <footer>PAK PARTY • Your Friends • Your World</footer>
 
 </div>
- 
-<nav class="bottom-nav">
 
+<nav class="bottom-nav">
  <a href="profile.html" class="active">
   <span class="nav-icon">♙</span>
   My Profile
  </a>
-
  <a href="create-room.html">
   <span class="nav-icon">⊕</span>
   Live
  </a>
-
  <a href="messages.html">
   <span class="nav-icon">💬</span>
   Messages
  </a>
-
  <a href="friends.html">
   <span class="nav-icon">⌂</span>
   Main
  </a>
-
 </nav>
 
 <script>
@@ -335,6 +334,7 @@ async function loadProfile(){
 
  document.getElementById("editBtn").style.display=isOwnProfile?"block":"none";
  document.getElementById("logoutBtn").style.display=isOwnProfile?"block":"none";
+ document.getElementById("dataCenterBtn").style.display=isOwnProfile?"block":"none";
  document.getElementById("followBtn").style.display=isOwnProfile?"none":"block";
  document.getElementById("friendBtn").style.display=isOwnProfile?"none":"block";
 
