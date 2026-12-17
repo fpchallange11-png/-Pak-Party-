@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAK PARTY - Data Center</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#090711;color:white;font-family:Arial,sans-serif;
+ min-height:100vh;padding:20px 15px 40px;
+}
+.page{max-width:480px;margin:auto}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ margin-bottom:20px;
+}
+h1{font-size:23px;color:#a8f0c8}
+.back{
+ color:white;text-decoration:none;background:#243b30;
+ padding:10px 14px;border-radius:10px;font-size:13px;
+}
+.card{
+ background:linear-gradient(145deg,#123b2b,#10251f);
+ border:1px solid #39865e;border-radius:17px;
+ padding:18px;margin-bottom:14px;
+}
+h2{font-size:16px;color:#9be9bd;margin-bottom:14px}
+.big{
+ font-size:27px;font-weight:bold;color:#b6ffd1;
+ margin:8px 0;
+}
+.muted{color:#b8c9bf;font-size:12px;line-height:1.7}
+.line{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:10px 0;border-bottom:1px solid #ffffff18;
+ font-size:13px;
+}
+.line:last-child{border:0}
+.value{color:#b6ffd1;font-weight:bold;text-align:right}
+.progress{
+ height:12px;background:#26372f;border-radius:20px;
+ overflow:hidden;margin:12px 0;
+}
+.fill{
+ height:100%;width:0;background:#36d68a;
+ border-radius:20px;transition:width .3s;
+}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.day{
+ background:#10251d;border:1px solid #397253;
+ border-radius:10px;padding:12px 3px;text-align:center;
+ font-size:11px;color:#b9d9c7;
+}
+.day strong{display:block;font-size:19px;margin-bottom:5px}
+button{
+ width:100%;padding:14px;border:0;border-radius:11px;
+ background:#168653;color:white;font-weight:bold;
+ font-size:14px;margin-top:12px;
+}
+#status{
+ text-align:center;color:#c6e8d3;font-size:13px;
+ margin:15px 0;overflow-wrap:anywhere;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+ <h1>PAK PARTY</h1>
+ <a class="back" href="profile.html">BACK</a>
+</header>
+
+<div class="card">
+ <h2>WEEKLY DATA CENTER</h2>
+ <p class="muted">Your weekly received gifts progress</p>
+ <div class="big" id="received">Loading...</div>
+ <div class="progress"><div class="fill" id="giftProgress"></div></div>
+ <p class="muted" id="targetText">Loading weekly target...</p>
+</div>
+
+<div class="card">
+ <h2>REWARD DETAILS</h2>
+ <div class="line"><span>Completed Target</span><span class="value" id="target">--</span></div>
+ <div class="line"><span>Base Diamonds</span><span class="value" id="base">--</span></div>
+ <div class="line"><span>Extra Diamonds</span><span class="value" id="extra">--</span></div>
+ <div class="line"><span>Activity Deduction</span><span class="value" id="deduction">--</span></div>
+ <div class="line"><span>Expected Reward</span><span class="value" id="reward">--</span></div>
+ <p class="muted" style="margin-top:12px">
+ Expected reward is an estimate. Actual rewards are credited after server verification on Tuesday.
+ </p>
+</div>
+
+<div class="card">
+ <h2>ROOM ACTIVITY</h2>
+ <div class="big" id="activeHours">--</div>
+ <p class="muted">Total recorded room activity this week</p>
+ <div class="line"><span>Qualifying Days</span><span class="value" id="days">--</span></div>
+ <div class="line"><span>Required</span><span class="value">4 days × 2 hours</span></div>
+ <div class="days" id="dayBoxes">
+  <div class="day"><strong>--</strong>Day 1</div>
+  <div class="day"><strong>--</strong>Day 2</div>
+  <div class="day"><strong>--</strong>Day 3</div>
+  <div class="day"><strong>--</strong>Day 4</div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>WEEKLY PERIOD</h2>
+ <div class="line"><span>Week Starts</span><span class="value" id="weekStart">--</span></div>
+ <div class="line"><span>Week Ends</span><span class="value" id="weekEnd">--</span></div>
+ <p class="muted" style="margin-top:10px">
+ Weekly period: Sunday 10:00 PM PKT to next Sunday 10:00 PM PKT.
+ </p>
+</div>
+
+<button onclick="loadData()">REFRESH DATA</button>
+<div id="status">Connecting...</div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
+
+const $=id=>document.getElementById(id);
+
+function fmt(value){
+ return Number(value||0).toLocaleString("en-US");
+}
+
+function dateFmt(value){
+ if(!value)return "--";
+ return new Date(value).toLocaleString("en-PK",{
+  timeZone:"Asia/Karachi",
+  dateStyle:"medium",
+  timeStyle:"short"
+ });
+}
+
+async function loadData(){
+ $("status").textContent="Checking login...";
+
+ try{
+  const {data:sessionData,error:sessionError}=
+   await db.auth.getSession();
+
+  if(sessionError)throw sessionError;
+
+  if(!sessionData.session){
+   location.href="login.html";
+   return;
+  }
+
+  $("status").textContent="Loading weekly Data Center...";
+
+  const {data,error}=await db.rpc(
+   "get_my_data_center_weekly"
+  );
+
+  if(error)throw error;
+
+  if(!data||!data.length){
+   throw new Error("No weekly data returned.");
+  }
+
+  const d=data[0];
+
+  const received=Number(d.received_gifting||0);
+  const target=Number(d.completed_target||0);
+  const base=Number(d.base_reward||0);
+  const extra=Number(d.extra_reward||0);
+  const deduction=Number(d.activity_deduction||0);
+  const reward=Number(d.expected_reward||0);
+  const days=Number(d.qualifying_days||0);
+  const seconds=Number(d.active_seconds||0);
+
+  $("received").textContent=fmt(received)+" Coins";
+  $("target").textContent=fmt(target);
+  $("base").textContent=fmt(base)+" Diamonds";
+  $("extra").textContent=fmt(extra)+" Diamonds";
+  $("deduction").textContent=fmt(deduction)+" Diamonds";
+  $("reward").textContent=fmt(reward)+" Diamonds";
+
+  const nextTarget=target===0?2000000:
+   target<6000000?target+2000000:target+6000000;
+
+  $("targetText").textContent=
+   "Next target: "+fmt(nextTarget)+" Coins";
+
+  $("giftProgress").style.width=
+   Math.min(100,received/nextTarget*100)+"%";
+
+  const hours=seconds/3600;
+  $("activeHours").textContent=hours.toFixed(2)+" Hours";
+  $("days").textContent=days+" / 4 days";
+
+  $("dayBoxes").innerHTML=
+   Array.from({length:4},(_,i)=>
+    '<div class="day"><strong>'+
+    (i<days?'✓':'—')+
+    '</strong>'+ (i+1) + ' Qualifying</div>'
+   ).join("");
+
+  $("weekStart").textContent=dateFmt(d.week_start);
+  $("weekEnd").textContent=dateFmt(d.week_end);
+
+  $("status").textContent="Weekly Data Center loaded successfully.";
+
+ }catch(error){
+  $("status").textContent="Error: "+error.message;
+ }
+}
+
+loadData();
+</script>
+</body>
+</html>
