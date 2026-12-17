@@ -587,6 +587,7 @@ async function loadMessages(){
   }
 }
 
+
 async function sendMessage(){
   if(!selectedMember || !currentUser) return;
 
@@ -598,6 +599,20 @@ async function sendMessage(){
   $("sendBtn").disabled = true;
 
   try{
+    const {data:blocks, error:blockError} = await db
+      .from("user_blocks")
+      .select("blocker_id,blocked_id")
+      .or(
+        `and(blocker_id.eq.${currentUser.id},blocked_id.eq.${selectedMember.id}),and(blocker_id.eq.${selectedMember.id},blocked_id.eq.${currentUser.id})`
+      );
+
+    if(blockError) throw blockError;
+
+    if(blocks && blocks.length > 0){
+      alert("You have been blocked by this user.");
+      return;
+    }
+
     const {error} = await db
       .from("direct_messages")
       .insert({
@@ -617,7 +632,8 @@ async function sendMessage(){
   }finally{
     $("sendBtn").disabled = false;
   }
-}
+
+  
 
 function showMessageMenu(message,x,y){
   selectedMessage = message;
