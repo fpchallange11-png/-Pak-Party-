@@ -498,7 +498,8 @@ button,input{font-family:inherit}
 <script>
 const SUPABASE_URL = "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
-
+document.getElementById("status").textContent = "JavaScript Started";
+  
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
