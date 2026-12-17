@@ -140,6 +140,25 @@ button:disabled{opacity:.5}
  text-decoration:none;
 }
 .bottom-nav a.active{color:#d5a4ff}
+ .unread-badge{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-width:17px;
+ height:17px;
+ padding:0 5px;
+ margin-left:4px;
+ border-radius:20px;
+ background:#e53965;
+ color:white;
+ font-size:10px;
+ font-weight:bold;
+ vertical-align:middle;
+}
+.unread-badge[hidden]{
+ display:none;
+}
+ 
 .nav-icon{display:block;font-size:21px;margin-bottom:4px}
 .live-plus{
  font-size:25px;
@@ -260,10 +279,12 @@ button:disabled{opacity:.5}
   Live
  </a>
 
- <a href="friends.html" class="active">
-  <span class="nav-icon">⌂</span>
-  Main
+ <a href="messages.html">
+  <span class="nav-icon">▤</span>
+  Messages
+  <span id="unreadBadge" class="unread-badge" hidden>0</span>
  </a>
+ 
 
 </nav>
 
@@ -286,6 +307,29 @@ let searchTimer=null;
 function showMessage(text){
  document.getElementById("message").textContent=text;
 }
+
+ async function updateUnreadCount(){
+
+ if(!currentUser)return;
+
+ const badge=document.getElementById("unreadBadge");
+
+ const {count,error}=await client
+  .from("direct_messages")
+  .select("id",{count:"exact",head:true})
+  .eq("receiver_id",currentUser.id)
+  .is("read_at",null);
+
+ if(error){
+  console.error("Unread count error:",error.message);
+  return;
+ }
+
+ const total=count||0;
+
+ badge.textContent=total>99?"99+":String(total);
+ badge.hidden=total===0;
+ }
 
 function empty(box,text){
  box.replaceChildren();
@@ -614,6 +658,25 @@ async function start(){
  }
 
  currentUser=data.session.user;
+ await updateUnreadCount();
+
+client
+ .channel("main-unread-messages")
+ .on(
+  "postgres_changes",
+  {
+   event:"*",
+   schema:"public",
+   table:"direct_messages",
+   filter:"receiver_id=eq."+currentUser.id
+  },
+  ()=>{
+   updateUnreadCount();
+  }
+ )
+ .subscribe();
+
+setInterval(updateUnreadCount,15000);
 
  const ok=await loadFollowing();
 
