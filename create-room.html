@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAK PARTY - Create Room</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:25px 16px;
+ background:#090711;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+.container{
+ max-width:500px;
+ margin:30px auto;
+ background:#171126;
+ border:1px solid #59347b;
+ border-radius:16px;
+ padding:20px;
+}
+h2{text-align:center;margin:0 0 22px}
+label{
+ display:block;
+ margin:15px 0 7px;
+ color:#d5b9ed;
+ font-size:14px;
+}
+input,textarea,select{
+ width:100%;
+ padding:13px;
+ border:1px solid #59347b;
+ border-radius:9px;
+ background:#0e0a18;
+ color:white;
+ font-size:15px;
+}
+textarea{min-height:90px;resize:vertical}
+button{
+ width:100%;
+ padding:14px;
+ margin-top:20px;
+ border:0;
+ border-radius:9px;
+ background:#a34ce0;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+}
+#message{
+ margin-top:15px;
+ text-align:center;
+ font-size:14px;
+}
+.back{
+ background:#30203f;
+ margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Create Your Party Room</h2>
+
+<label>Room Name</label>
+<input id="roomName" maxlength="60" placeholder="Enter room name">
+
+<label>Description</label>
+<textarea id="description" placeholder="Write room description"></textarea>
+
+<label>Mic Seats</label>
+<select id="micSlots">
+<option value="1">1 Seat</option>
+<option value="2">2 Seats</option>
+<option value="3">3 Seats</option>
+<option value="4">4 Seats</option>
+<option value="5">5 Seats</option>
+<option value="6">6 Seats</option>
+<option value="7">7 Seats</option>
+<option value="8" selected>8 Seats</option>
+</select>
+
+<label>Free Seats</label>
+<select id="freeSeats">
+<option value="true" selected>Enabled</option>
+<option value="false">Disabled</option>
+</select>
+
+<button id="createBtn" onclick="createRoom()">Create Room</button>
+<button class="back" onclick="location.href='friends.html'">Back to Main</button>
+
+<div id="message"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function checkLogin(){
+ const {data,error}=await client.auth.getSession();
+
+ if(error || !data.session){
+  location.href="login.html";
+ }
+}
+checkLogin();
+
+async function createRoom(){
+
+ const button=document.getElementById("createBtn");
+ const message=document.getElementById("message");
+
+ const roomName=document.getElementById("roomName").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const micSlots=Number(document.getElementById("micSlots").value);
+ const freeSeats=document.getElementById("freeSeats").value==="true";
+
+ if(roomName.length<3 || roomName.length>60){
+  message.textContent="Room name must be 3 to 60 characters.";
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Creating...";
+ message.textContent="";
+
+ try{
+
+  const {data:roomId,error:createError}=await client.rpc(
+   "create_party_room",
+   {
+    p_room_name:roomName,
+    p_description:description
+   }
+  );
+
+  if(createError) throw createError;
+
+  if(!roomId) throw new Error("Room ID was not returned.");
+
+  const {error:micError}=await client.rpc(
+   "set_party_room_mic_slots_v2",
+   {
+    p_room_id:roomId,
+    p_mic_slots:micSlots
+   }
+  );
+
+  if(micError) throw micError;
+
+  const {error:freeError}=await client.rpc(
+   "set_party_room_free_seats_v2",
+   {
+    p_room_id:roomId,
+    p_free_seats:freeSeats
+   }
+  );
+
+  if(freeError) throw freeError;
+
+  message.textContent="Room created successfully!";
+  button.textContent="Created";
+
+  setTimeout(()=>{
+   location.href="friends.html";
+  },1200);
+
+ }catch(error){
+
+  message.textContent="Error: "+error.message;
+  button.disabled=false;
+  button.textContent="Create Room";
+
+ }
+}
+</script>
+</body>
+</html>
