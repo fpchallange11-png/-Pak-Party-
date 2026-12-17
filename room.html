@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -229,7 +230,7 @@ h1{
 <div class="container" id="roomBackground">
 
  <div class="top">
-  <button class="back" onclick="location.href='friends.html'">Main Menu</button>
+  <button class="back" onclick="goToMainMenu()">Main Menu</button>
   <button class="close" id="closeBtn" style="display:none" onclick="closeRoom()">Close Room</button>
  </div>
 
@@ -289,10 +290,17 @@ const client = window.supabase.createClient(
 const roomId = new URLSearchParams(location.search).get("room");
 
 let currentUser = null;
+let accessToken = null;
 let roomData = null;
 let channel = null;
 let loading = false;
 let wallpaperUrl = null;
+
+/* ACTIVITY TRACKING VARIABLES */
+let activityStarted = false;
+let activityHeartbeat = null;
+let activityPingBusy = false;
+let leavingRoom = false;
 
 function showMessage(text){
  document.getElementById("message").textContent = text;
@@ -317,8 +325,152 @@ function applyRoomDesign(){
    ? 'linear-gradient(rgba(9,7,17,.55),rgba(9,7,17,.72)),url("' +
       roomData.wallpaper_url.replace(/"/g,"%22") + '")'
    : "none";
-
 }
+
+
+/* =================================
+   ROOM ACTIVITY TRACKING
+================================= */
+
+function stopActivityHeartbeat(){
+
+ if(activityHeartbeat){
+  clearInterval(activityHeartbeat);
+  activityHeartbeat = null;
+ }
+}
+
+
+async function startRoomActivity(){
+
+ if(activityStarted || !roomId) return;
+
+ const {error} = await client.rpc(
+  "start_party_room_activity",
+  {p_room_id:roomId}
+ );
+
+ if(error){
+  showMessage("Activity tracking error: "+error.message);
+  return;
+ }
+
+ activityStarted = true;
+
+ stopActivityHeartbeat();
+
+ activityHeartbeat = setInterval(
+  pingRoomActivity,
+  60000
+ );
+
+ showMessage("Room activity tracking started.");
+}
+
+
+async function pingRoomActivity(){
+
+ if(!activityStarted || activityPingBusy || leavingRoom){
+  return;
+ }
+
+ activityPingBusy = true;
+
+ try{
+
+  const {error} = await client.rpc(
+   "ping_party_room_activity",
+   {p_room_id:roomId}
+  );
+
+  if(error){
+   showMessage("Activity heartbeat error: "+error.message);
+  }
+
+ }catch(error){
+
+  showMessage("Activity heartbeat error: "+error.message);
+
+ }finally{
+
+  activityPingBusy = false;
+ }
+}
+
+
+async function endRoomActivity(){
+
+ stopActivityHeartbeat();
+
+ if(!activityStarted || !roomId){
+  return;
+ }
+
+ activityStarted = false;
+
+ try{
+
+  const {error} = await client.rpc(
+   "end_party_room_activity",
+   {p_room_id:roomId}
+  );
+
+  if(error){
+   console.error("Activity ending error:",error.message);
+  }
+
+ }catch(error){
+
+  console.error("Activity ending error:",error);
+ }
+}
+
+
+/* Backup when page is closed or browser navigates away */
+window.addEventListener("pagehide",function(){
+
+ if(!activityStarted || !roomId || !accessToken){
+  return;
+ }
+
+ activityStarted = false;
+ stopActivityHeartbeat();
+
+ fetch(
+  SUPABASE_URL+"/rest/v1/rpc/end_party_room_activity",
+  {
+   method:"POST",
+   headers:{
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+accessToken,
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    p_room_id:roomId
+   }),
+   keepalive:true
+  }
+ ).catch(error=>{
+  console.error("Page exit activity error:",error);
+ });
+});
+
+
+async function goToMainMenu(){
+
+ if(leavingRoom) return;
+
+ leavingRoom = true;
+
+ await endRoomActivity();
+
+ location.href = "friends.html";
+}
+
+
+/* =================================
+   ROOM DISPLAY
+================================= */
 
 function showClosedNotice(){
 
@@ -330,6 +482,8 @@ function showClosedNotice(){
 
  document.getElementById("closeBtn").style.display = "none";
 
+ endRoomActivity();
+
  if(channel){
   client.removeChannel(channel);
   channel = null;
@@ -339,6 +493,7 @@ function showClosedNotice(){
   location.href = "friends.html";
  },2500);
 }
+
 
 async function startRoom(){
 
@@ -356,6 +511,7 @@ async function startRoom(){
  }
 
  currentUser = sessionData.session.user;
+ accessToken = sessionData.session.access_token;
 
  const {data:room,error:roomError} = await client
   .from("rooms")
@@ -425,9 +581,17 @@ async function startRoom(){
   }
  }
 
+ /* Start server-side activity after joining room */
+ await startRoomActivity();
+
  await loadMembers();
  subscribeToRoom();
 }
+
+
+/* =================================
+   ROOM MEMBERS
+================================= */
 
 async function loadMembers(){
 
@@ -598,6 +762,11 @@ async function loadMembers(){
  }
 }
 
+
+/* =================================
+   MIC SEATS
+================================= */
+
 async function takeSeat(seatNumber){
 
  showMessage("Taking mic seat...");
@@ -619,6 +788,7 @@ async function takeSeat(seatNumber){
  await loadMembers();
 }
 
+
 async function leaveMic(){
 
  const {error} = await client.rpc(
@@ -634,6 +804,11 @@ async function leaveMic(){
  showMessage("You left the mic seat.");
  await loadMembers();
 }
+
+
+/* =================================
+   ROOM DESIGN
+================================= */
 
 async function saveRoomDesign(){
 
@@ -727,9 +902,15 @@ async function saveRoomDesign(){
  }
 }
 
+
 document.getElementById("seatGap").addEventListener("input",function(){
  document.getElementById("gapValue").textContent = this.value;
 });
+
+
+/* =================================
+   CLOSE ROOM
+================================= */
 
 async function closeRoom(){
 
@@ -740,6 +921,9 @@ async function closeRoom(){
  const btn = document.getElementById("closeBtn");
  btn.disabled = true;
  btn.textContent = "Closing...";
+
+ /* End activity before closing room */
+ await endRoomActivity();
 
  const {error} = await client.rpc(
   "close_party_room",
@@ -756,6 +940,11 @@ async function closeRoom(){
 
  showClosedNotice();
 }
+
+
+/* =================================
+   REALTIME SUBSCRIPTION
+================================= */
 
 function subscribeToRoom(){
 
@@ -807,7 +996,10 @@ function subscribeToRoom(){
   .subscribe();
 }
 
+
+/* START */
 startRoom();
+
 </script>
 
 </body>
