@@ -127,10 +127,28 @@ button{cursor:pointer}
 </div>
 
 <nav class="bottom-nav">
-  <a href="friends.html">Main</a>
-  <a href="messages.html" class="active">Messages</a>
-  <a href="create-room.html">Live</a>
-  <a href="profile.html">My Profile</a>
+
+ <a href="profile.html">
+  <span class="nav-icon">♙</span>
+  My Profile
+ </a>
+
+ <a href="create-room.html">
+  <span class="nav-icon">⊕</span>
+  Live
+ </a>
+
+ <a href="messages.html" class="active">
+  <span class="nav-icon">💬</span>
+  Messages
+  <span id="unreadBadge" class="unread-badge" hidden>0</span>
+ </a>
+
+ <a href="friends.html">
+  <span class="nav-icon">⌂</span>
+  Main
+ </a>
+
 </nav>
 
 <script>
