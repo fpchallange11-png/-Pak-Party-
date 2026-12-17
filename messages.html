@@ -739,7 +739,7 @@ async function start(){
     );
 
     setStatus("Checking login...");
-
+setStatus("Testing Supabase session...");
     const sessionResult = await Promise.race([
       db.auth.getSession(),
       new Promise((_, reject) =>
