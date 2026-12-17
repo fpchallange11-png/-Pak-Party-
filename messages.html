@@ -740,7 +740,16 @@ async function start(){
 
     setStatus("Checking login...");
 
-    const {data,error} = await db.auth.getSession();
+    const sessionResult = await Promise.race([
+      db.auth.getSession(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(
+          new Error("Login check timed out after 3 seconds. Please refresh the page.")
+        ), 3000)
+      )
+    ]);
+
+    const {data,error} = sessionResult;
 
     if(error) throw error;
 
@@ -762,6 +771,7 @@ async function start(){
     setStatus("Page error: " + (error.message || "Unknown error"));
   }
 }
+  
   
 
 
