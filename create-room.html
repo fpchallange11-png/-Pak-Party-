@@ -112,6 +112,7 @@ async function checkLogin(){
 }
 checkLogin();
 
+
 async function createRoom(){
 
  const button=document.getElementById("createBtn");
@@ -126,6 +127,67 @@ async function createRoom(){
   message.textContent="Room name must be 3 to 60 characters.";
   return;
  }
+
+ button.disabled=true;
+ button.textContent="Creating...";
+ message.textContent="";
+
+ try{
+
+  const {data:roomId,error:createError}=await client.rpc(
+   "create_party_room",
+   {
+    p_room_name:roomName,
+    p_description:description
+   }
+  );
+
+  if(createError) throw createError;
+  if(!roomId) throw new Error("Room ID was not returned.");
+
+  const {error:micError}=await client.rpc(
+   "set_party_room_mic_slots_v2",
+   {
+    p_room_id:roomId,
+    p_mic_slots:micSlots
+   }
+  );
+
+  if(micError) throw micError;
+
+  const {error:freeError}=await client.rpc(
+   "set_party_room_free_seats_v2",
+   {
+    p_room_id:roomId,
+    p_free_seats:freeSeats
+   }
+  );
+
+  if(freeError) throw freeError;
+
+  const {error:seatError}=await client.rpc(
+   "take_party_room_owner_seat_v1",
+   {
+    p_room_id:roomId
+   }
+  );
+
+  if(seatError) throw seatError;
+
+  message.textContent="Room created. Opening your room...";
+  button.textContent="Opening...";
+
+  location.href="room.html?room="+encodeURIComponent(roomId);
+
+ }catch(error){
+
+  message.textContent="Error: "+error.message;
+  button.disabled=false;
+  button.textContent="Create Room";
+
+ }
+}
+ 
 
  button.disabled=true;
  button.textContent="Creating...";
