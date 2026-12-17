@@ -753,18 +753,7 @@ async function start(){
 
     await loadInbox();
 
-  }catch(error){
-    console.error("Startup error:",error);
-    setStatus("Page error: " + (error.message || "Unknown error"));
-  }
-}
-  
 
-
-    setStatus("Testing Supabase connection...");
-console.log("Supabase client created");
-
-    let timer;
 
     const result = await Promise.race([
       db.auth.getSession(),
