@@ -84,6 +84,41 @@ button:disabled{
  background:#30203f;
  margin-top:10px;
 }
+ .bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ min-height:70px;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ background:#120c20;
+ border-top:1px solid #7135ad;
+ box-shadow:0 -5px 20px #0008;
+ z-index:1000;
+ padding:5px 0 env(safe-area-inset-bottom);
+}
+
+.bottom-nav a{
+ flex:1;
+ text-align:center;
+ text-decoration:none;
+ color:#b9a6ca;
+ font-size:11px;
+ padding:8px 2px;
+ background:transparent;
+}
+
+.bottom-nav a .nav-icon{
+ display:block;
+ font-size:23px;
+ margin-bottom:4px;
+}
+
+.bottom-nav a.active{
+ color:#d8a4ff;
+}
 </style>
 </head>
 
