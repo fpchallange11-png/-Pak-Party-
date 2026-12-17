@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,62 +8,160 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
- padding:20px 15px 40px;
+ padding:16px 12px 35px;
  background:#090711;
  color:white;
  font-family:Arial,sans-serif;
+ font-weight:400;
 }
-.container{max-width:650px;margin:auto}
+
+.container{
+ max-width:650px;
+ margin:auto;
+ min-height:calc(100vh - 51px);
+ padding:12px;
+ border-radius:16px;
+ background-color:#171323;
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
+}
+
 .top{
  display:flex;
  justify-content:space-between;
  align-items:center;
  gap:10px;
 }
+
 button{
  border:0;
  border-radius:9px;
- padding:11px 15px;
- font-weight:bold;
+ padding:10px 13px;
+ font-weight:400;
  cursor:pointer;
 }
+
+button:disabled{opacity:.6}
+
 .back{background:#292438;color:white}
 .close{background:#b72d42;color:white}
-h1{font-size:25px;margin:25px 0 8px}
-.description{color:#aaa;margin-bottom:20px}
+
+h1{
+ font-size:22px;
+ font-weight:500;
+ margin:22px 0 8px;
+}
+
+.description{
+ color:#bbb;
+ font-size:13px;
+ margin-bottom:15px;
+}
+
 .panel{
- background:#171323;
+ background:rgba(23,19,35,.88);
  border:1px solid #30283e;
  border-radius:14px;
- padding:16px;
- margin:15px 0;
+ padding:14px;
+ margin:14px 0;
 }
-.panel h2{font-size:18px;margin:0 0 15px}
+
+.panel h2{
+ font-size:16px;
+ font-weight:500;
+ margin:0 0 14px;
+}
+
 .seats{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
  gap:12px;
 }
+
+.seats.row-layout{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:flex-start;
+}
+
 .seat{
- background:#241e32;
+ min-width:0;
+ background:rgba(36,30,50,.95);
  border:1px solid #40364f;
  border-radius:12px;
- padding:15px 10px;
+ padding:13px 8px;
  text-align:center;
 }
-.seat-name{font-weight:bold;margin-bottom:9px}
-.seat-user{font-size:13px;color:#bbb;margin-bottom:10px}
+
+.seats.row-layout .seat{
+ flex:1 1 105px;
+ max-width:calc(50% - 6px);
+}
+
+.seat.square{border-radius:7px}
+.seat.round{border-radius:18px}
+
+.seat-avatar{
+ width:58px;
+ height:58px;
+ border-radius:50%;
+ object-fit:cover;
+ background:#514361;
+ margin:0 auto 9px;
+ display:block;
+ border:2px solid #75608f;
+}
+
+.seat-avatar.empty{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#ddd;
+ font-size:20px;
+}
+
+.seat-name{
+ font-size:13px;
+ font-weight:400;
+ margin-bottom:7px;
+ color:#ddd;
+}
+
+.seat-user{
+ font-size:12px;
+ color:#bbb;
+ margin-bottom:10px;
+ overflow-wrap:anywhere;
+}
+
 .take{background:#7144c7;color:white}
 .leave{background:#4b4358;color:white}
 .occupied{border-color:#7144c7}
+
 .member{
- padding:10px;
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:9px 5px;
  border-bottom:1px solid #30283e;
  color:#ddd;
+ font-size:13px;
 }
+
 .member:last-child{border:0}
+
+.member-avatar{
+ width:36px;
+ height:36px;
+ border-radius:50%;
+ object-fit:cover;
+ background:#514361;
+}
+
 .notice{
  display:none;
  padding:14px;
@@ -73,17 +169,64 @@ h1{font-size:25px;margin:25px 0 8px}
  border-radius:10px;
  background:#49351b;
  color:#ffe2a8;
+ font-size:13px;
 }
-#roomInfo{color:#aaa;font-size:14px}
-#message{color:#f2c879;margin-top:12px}
+
+#roomInfo{
+ color:#aaa;
+ font-size:12px;
+}
+
+#message{
+ color:#f2c879;
+ font-size:13px;
+ margin-top:12px;
+}
+
+.settings label{
+ display:block;
+ color:#ccc;
+ font-size:13px;
+ margin:12px 0 6px;
+}
+
+.settings select,
+.settings input{
+ width:100%;
+ padding:10px;
+ border:1px solid #40364f;
+ border-radius:8px;
+ background:#241e32;
+ color:white;
+ font-size:14px;
+}
+
+.settings input[type="file"]{
+ font-size:12px;
+}
+
+.settings input[type="range"]{
+ padding:0;
+}
+
+.save-design{
+ width:100%;
+ background:#7144c7;
+ color:white;
+ margin-top:14px;
+}
+
 @media(max-width:380px){
- .seats{grid-template-columns:1fr}
+ .seats:not(.row-layout){
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ .seat-avatar{width:48px;height:48px}
 }
 </style>
 </head>
 
 <body>
-<div class="container">
+<div class="container" id="roomBackground">
 
  <div class="top">
   <button class="back" onclick="location.href='friends.html'">Main Menu</button>
@@ -106,6 +249,30 @@ h1{font-size:25px;margin:25px 0 8px}
   <div id="audience">Loading...</div>
  </div>
 
+ <div class="panel settings" id="ownerSettings" style="display:none">
+  <h2>Room Design Settings</h2>
+
+  <label for="seatLayout">Seat Layout</label>
+  <select id="seatLayout">
+   <option value="grid">Grid</option>
+   <option value="row">Row</option>
+  </select>
+
+  <label for="seatShape">Seat Shape</label>
+  <select id="seatShape">
+   <option value="round">Round</option>
+   <option value="square">Square</option>
+  </select>
+
+  <label for="seatGap">Seat Gap: <span id="gapValue">12</span> px</label>
+  <input type="range" id="seatGap" min="4" max="32" value="12">
+
+  <label for="wallpaperFile">Room Wallpaper</label>
+  <input type="file" id="wallpaperFile" accept="image/*">
+
+  <button class="save-design" id="saveDesignBtn" onclick="saveRoomDesign()">Save Room Design</button>
+ </div>
+
  <div id="message"></div>
 
 </div>
@@ -125,15 +292,42 @@ let currentUser = null;
 let roomData = null;
 let channel = null;
 let loading = false;
+let wallpaperUrl = null;
 
 function showMessage(text){
  document.getElementById("message").textContent = text;
 }
 
+function applyRoomDesign(){
+
+ if(!roomData) return;
+
+ const seatsBox = document.getElementById("seats");
+
+ seatsBox.classList.toggle(
+  "row-layout",
+  roomData.seat_layout === "row"
+ );
+
+ seatsBox.style.gap =
+  (Number(roomData.seat_gap) || 12) + "px";
+
+ document.getElementById("roomBackground").style.backgroundImage =
+  roomData.wallpaper_url
+   ? 'linear-gradient(rgba(9,7,17,.55),rgba(9,7,17,.72)),url("' +
+      roomData.wallpaper_url.replace(/"/g,"%22") + '")'
+   : "none";
+
+}
+
 function showClosedNotice(){
+
  const notice = document.getElementById("notice");
+
  notice.style.display = "block";
- notice.textContent = "This room has been closed. Returning to Main Menu...";
+ notice.textContent =
+  "This room has been closed. Returning to Main Menu...";
+
  document.getElementById("closeBtn").style.display = "none";
 
  if(channel){
@@ -180,13 +374,30 @@ async function startRoom(){
  }
 
  roomData = room;
+ wallpaperUrl = room.wallpaper_url || null;
 
  document.getElementById("roomName").textContent = room.room_name;
  document.getElementById("description").textContent =
   room.description || "";
 
+ applyRoomDesign();
+
  if(room.owner_id === currentUser.id){
+
   document.getElementById("closeBtn").style.display = "block";
+  document.getElementById("ownerSettings").style.display = "block";
+
+  document.getElementById("seatLayout").value =
+   room.seat_layout || "grid";
+
+  document.getElementById("seatShape").value =
+   room.seat_shape || "round";
+
+  document.getElementById("seatGap").value =
+   room.seat_gap || 12;
+
+  document.getElementById("gapValue").textContent =
+   room.seat_gap || 12;
  }
 
  if(room.owner_id === currentUser.id){
@@ -237,21 +448,28 @@ async function loadMembers(){
   let profiles = [];
 
   if(userIds.length){
+
    const {data,error:profileError} = await client
     .from("profiles")
-    .select("id,display_name")
+    .select("id,display_name,avatar_url")
     .in("id",userIds);
 
    if(profileError) throw profileError;
+
    profiles = data || [];
   }
 
   const profileMap = {};
+
   profiles.forEach(p=>{
-   profileMap[p.id] = p.display_name || "Member";
+   profileMap[p.id] = {
+    name:p.display_name || "Member",
+    avatar:p.avatar_url || null
+   };
   });
 
   const memberMap = {};
+
   (members || []).forEach(m=>{
    memberMap[m.user_id] = m;
   });
@@ -275,7 +493,30 @@ async function loadMembers(){
    const occupant = micMembers.find(m=>m.seat_number === i);
 
    const seat = document.createElement("div");
-   seat.className = "seat"+(occupant ? " occupied" : "");
+
+   seat.className =
+    "seat "+(roomData.seat_shape || "round")+
+    (occupant ? " occupied" : "");
+
+   const avatar = document.createElement("img");
+
+   avatar.className = "seat-avatar";
+   avatar.alt = "Member Avatar";
+
+   const user = occupant
+    ? profileMap[occupant.user_id]
+    : null;
+
+   if(user && user.avatar){
+
+    avatar.src = user.avatar;
+
+   }else{
+
+    avatar.style.display = "none";
+   }
+
+   seat.appendChild(avatar);
 
    const seatName = document.createElement("div");
    seatName.className = "seat-name";
@@ -284,9 +525,11 @@ async function loadMembers(){
 
    const userName = document.createElement("div");
    userName.className = "seat-user";
+
    userName.textContent = occupant
-    ? (profileMap[occupant.user_id] || "Member")
+    ? (user ? user.name : "Member")
     : "Available";
+
    seat.appendChild(userName);
 
    if(occupant && occupant.user_id === currentUser.id){
@@ -304,7 +547,6 @@ async function loadMembers(){
     btn.textContent = "Take Seat";
     btn.onclick = ()=>takeSeat(i);
     seat.appendChild(btn);
-
    }
 
    seatsBox.appendChild(seat);
@@ -314,20 +556,44 @@ async function loadMembers(){
   audienceBox.replaceChildren();
 
   if(!audience.length){
+
    audienceBox.textContent = "No audience members yet.";
+
   }else{
+
    audience.forEach(member=>{
+
     const item = document.createElement("div");
     item.className = "member";
-    item.textContent =
-     profileMap[member.user_id] || "Member";
+
+    const avatar = document.createElement("img");
+    avatar.className = "member-avatar";
+    avatar.alt = "Member";
+
+    const user = profileMap[member.user_id];
+
+    if(user && user.avatar){
+     avatar.src = user.avatar;
+    }else{
+     avatar.style.display = "none";
+    }
+
+    const name = document.createElement("span");
+    name.textContent = user ? user.name : "Member";
+
+    item.appendChild(avatar);
+    item.appendChild(name);
+
     audienceBox.appendChild(item);
    });
   }
 
  }catch(error){
+
   showMessage("Member loading error: "+error.message);
+
  }finally{
+
   loading = false;
  }
 }
@@ -369,6 +635,102 @@ async function leaveMic(){
  await loadMembers();
 }
 
+async function saveRoomDesign(){
+
+ if(!roomData || roomData.owner_id !== currentUser.id){
+  showMessage("Only the room owner can change design.");
+  return;
+ }
+
+ const btn = document.getElementById("saveDesignBtn");
+
+ btn.disabled = true;
+ btn.textContent = "Saving...";
+
+ try{
+
+  let newWallpaperUrl = wallpaperUrl;
+
+  const file = document.getElementById("wallpaperFile").files[0];
+
+  if(file){
+
+   if(!file.type.startsWith("image/")){
+    throw new Error("Please select an image file.");
+   }
+
+   if(file.size > 5 * 1024 * 1024){
+    throw new Error("Image size must be 5 MB or less.");
+   }
+
+   const extension =
+    (file.name.split(".").pop() || "jpg")
+     .toLowerCase()
+     .replace(/[^a-z0-9]/g,"");
+
+   const filePath =
+    currentUser.id+"/"+roomId+"-"+Date.now()+"."+extension;
+
+   const {error:uploadError} = await client.storage
+    .from("room-wallpapers")
+    .upload(filePath,file,{
+     contentType:file.type,
+     upsert:false
+    });
+
+   if(uploadError) throw uploadError;
+
+   const {data:urlData} = client.storage
+    .from("room-wallpapers")
+    .getPublicUrl(filePath);
+
+   newWallpaperUrl = urlData.publicUrl;
+  }
+
+  const {error} = await client.rpc(
+   "update_party_room_design",
+   {
+    p_room_id:roomId,
+    p_wallpaper_url:newWallpaperUrl,
+    p_seat_layout:document.getElementById("seatLayout").value,
+    p_seat_shape:document.getElementById("seatShape").value,
+    p_seat_gap:Number(document.getElementById("seatGap").value)
+   }
+  );
+
+  if(error) throw error;
+
+  wallpaperUrl = newWallpaperUrl;
+
+  roomData.wallpaper_url = newWallpaperUrl;
+  roomData.seat_layout =
+   document.getElementById("seatLayout").value;
+  roomData.seat_shape =
+   document.getElementById("seatShape").value;
+  roomData.seat_gap =
+   Number(document.getElementById("seatGap").value);
+
+  applyRoomDesign();
+
+  document.getElementById("wallpaperFile").value = "";
+
+  showMessage("Room design saved successfully.");
+
+ }catch(error){
+
+  showMessage("Design error: "+error.message);
+
+ }finally{
+
+  btn.disabled = false;
+  btn.textContent = "Save Room Design";
+ }
+}
+
+document.getElementById("seatGap").addEventListener("input",function(){
+ document.getElementById("gapValue").textContent = this.value;
+});
+
 async function closeRoom(){
 
  if(!confirm("Are you sure you want to close this room?")){
@@ -385,6 +747,7 @@ async function closeRoom(){
  );
 
  if(error){
+
   showMessage(error.message);
   btn.disabled = false;
   btn.textContent = "Close Room";
@@ -410,9 +773,21 @@ function subscribeToRoom(){
     filter:"id=eq."+roomId
    },
    payload=>{
+
     if(payload.new.room_status !== "active"){
      showClosedNotice();
+     return;
     }
+
+    roomData = {
+     ...roomData,
+     ...payload.new
+    };
+
+    wallpaperUrl = roomData.wallpaper_url || null;
+
+    applyRoomDesign();
+    loadMembers();
    }
   )
 
