@@ -5,10 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PAK PARTY - Create Room</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  padding:25px 16px;
@@ -16,6 +18,7 @@ body{
  color:white;
  font-family:Arial,sans-serif;
 }
+
 .container{
  max-width:500px;
  margin:30px auto;
@@ -24,13 +27,19 @@ body{
  border-radius:16px;
  padding:20px;
 }
-h2{text-align:center;margin:0 0 22px}
+
+h2{
+ text-align:center;
+ margin:0 0 22px;
+}
+
 label{
  display:block;
  margin:15px 0 7px;
  color:#d5b9ed;
  font-size:14px;
 }
+
 input,textarea,select{
  width:100%;
  padding:13px;
@@ -40,7 +49,12 @@ input,textarea,select{
  color:white;
  font-size:15px;
 }
-textarea{min-height:90px;resize:vertical}
+
+textarea{
+ min-height:90px;
+ resize:vertical;
+}
+
 button{
  width:100%;
  padding:14px;
@@ -51,12 +65,21 @@ button{
  color:white;
  font-size:16px;
  font-weight:bold;
+ cursor:pointer;
 }
+
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
 #message{
  margin-top:15px;
  text-align:center;
  font-size:14px;
+ overflow-wrap:anywhere;
 }
+
 .back{
  background:#30203f;
  margin-top:10px;
@@ -65,7 +88,9 @@ button{
 </head>
 
 <body>
+
 <div class="container">
+
 <h2>Create Your Party Room</h2>
 
 <label>Room Name</label>
@@ -93,48 +118,71 @@ button{
 </select>
 
 <button id="createBtn" onclick="createRoom()">Create Room</button>
-<button class="back" onclick="location.href='friends.html'">Back to Main</button>
+
+<button class="back" onclick="location.href='friends.html'">
+Back to Main
+</button>
 
 <div id="message"></div>
+
 </div>
 
 <script>
+
 const SUPABASE_URL = "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
-const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const client = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let currentUser = null;
 
 async function checkLogin(){
- const {data,error}=await client.auth.getSession();
+
+ const {data,error} = await client.auth.getSession();
 
  if(error || !data.session){
-  location.href="login.html";
+  location.href = "login.html";
+  return false;
  }
-}
-checkLogin();
 
+ currentUser = data.session.user;
+ return true;
+}
 
 async function createRoom(){
 
- const button=document.getElementById("createBtn");
- const message=document.getElementById("message");
+ const button = document.getElementById("createBtn");
+ const message = document.getElementById("message");
 
- const roomName=document.getElementById("roomName").value.trim();
- const description=document.getElementById("description").value.trim();
- const micSlots=Number(document.getElementById("micSlots").value);
- const freeSeats=document.getElementById("freeSeats").value==="true";
+ const roomName = document.getElementById("roomName").value.trim();
 
- if(roomName.length<3 || roomName.length>60){
-  message.textContent="Room name must be 3 to 60 characters.";
+ const description = document.getElementById("description").value.trim();
+
+ const micSlots = Number(document.getElementById("micSlots").value);
+
+ const freeSeats = document.getElementById("freeSeats").value === "true";
+
+ if(!currentUser){
+  message.textContent = "Please login first.";
   return;
  }
 
- button.disabled=true;
- button.textContent="Creating...";
- message.textContent="";
+ if(roomName.length < 3 || roomName.length > 60){
+  message.textContent = "Room name must be 3 to 60 characters.";
+  return;
+ }
+
+ button.disabled = true;
+ button.textContent = "Creating...";
+ message.textContent = "";
 
  try{
 
-  const {data:roomId,error:createError}=await client.rpc(
+  const {data:roomId,error:createError} = await client.rpc(
    "create_party_room",
    {
     p_room_name:roomName,
@@ -143,9 +191,12 @@ async function createRoom(){
   );
 
   if(createError) throw createError;
-  if(!roomId) throw new Error("Room ID was not returned.");
 
-  const {error:micError}=await client.rpc(
+  if(!roomId){
+   throw new Error("Room ID was not returned.");
+  }
+
+  const {error:micError} = await client.rpc(
    "set_party_room_mic_slots_v2",
    {
     p_room_id:roomId,
@@ -155,7 +206,7 @@ async function createRoom(){
 
   if(micError) throw micError;
 
-  const {error:freeError}=await client.rpc(
+  const {error:freeError} = await client.rpc(
    "set_party_room_free_seats_v2",
    {
     p_room_id:roomId,
@@ -165,7 +216,7 @@ async function createRoom(){
 
   if(freeError) throw freeError;
 
-  const {error:seatError}=await client.rpc(
+  const {error:seatError} = await client.rpc(
    "take_party_room_owner_seat_v1",
    {
     p_room_id:roomId
@@ -174,74 +225,26 @@ async function createRoom(){
 
   if(seatError) throw seatError;
 
-  message.textContent="Room created. Opening your room...";
-  button.textContent="Opening...";
+  message.textContent = "Room created. Opening your room...";
 
-  location.href="room.html?room="+encodeURIComponent(roomId);
+  button.textContent = "Opening...";
 
- }catch(error){
-
-  message.textContent="Error: "+error.message;
-  button.disabled=false;
-  button.textContent="Create Room";
-
- }
-}
- 
-
- button.disabled=true;
- button.textContent="Creating...";
- message.textContent="";
-
- try{
-
-  const {data:roomId,error:createError}=await client.rpc(
-   "create_party_room",
-   {
-    p_room_name:roomName,
-    p_description:description
-   }
-  );
-
-  if(createError) throw createError;
-
-  if(!roomId) throw new Error("Room ID was not returned.");
-
-  const {error:micError}=await client.rpc(
-   "set_party_room_mic_slots_v2",
-   {
-    p_room_id:roomId,
-    p_mic_slots:micSlots
-   }
-  );
-
-  if(micError) throw micError;
-
-  const {error:freeError}=await client.rpc(
-   "set_party_room_free_seats_v2",
-   {
-    p_room_id:roomId,
-    p_free_seats:freeSeats
-   }
-  );
-
-  if(freeError) throw freeError;
-
-  message.textContent="Room created successfully!";
-  button.textContent="Created";
-
-  setTimeout(()=>{
-   location.href="friends.html";
-  },1200);
+  location.href = "room.html?room=" + encodeURIComponent(roomId);
 
  }catch(error){
 
-  message.textContent="Error: "+error.message;
-  button.disabled=false;
-  button.textContent="Create Room";
+  message.textContent = "Error: " + error.message;
+
+  button.disabled = false;
+  button.textContent = "Create Room";
 
  }
+
 }
+
+checkLogin();
+
 </script>
+
 </body>
 </html>
