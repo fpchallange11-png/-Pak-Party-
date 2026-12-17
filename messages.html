@@ -5,18 +5,744 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PAK PARTY Messages</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-
 body{
- margin:0;
- padding:18px 12px 110px;
- background:#090711;
- color:white;
- font-family:Arial,sans-serif;
+ margin:0;padding:18px 12px 110px;
+ background:#090711;color:white;font-family:Arial,sans-serif
+}
+.card{
+ max-width:500px;margin:15px auto;padding:18px;
+ background:#171126;border:1px solid #7135ad;
+ border-radius:18px;box-shadow:0 0 20px #7135ad44
+}
+h1,h2{text-align:center;color:#c084fc}
+h3{color:#d8b4fe}
+input{
+ width:100%;padding:13px;margin:8px 0;
+ background:#0d0a16;color:white;border:1px solid #7543a5;
+ border-radius:9px;font-size:15px
+}
+button{
+ padding:12px;border:0;border-radius:9px;
+ background:linear-gradient(90deg,#813bce,#bd67ff);
+ color:white;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.full{width:100%;margin-top:8px}
+.member{
+ padding:13px;margin:9px 0;background:#241936;
+ border:1px solid #57347b;border-radius:10px;cursor:pointer
+}
+.member:active{transform:scale(.98)}
+.member small{
+ display:block;color:#b9a6ca;margin-top:5px;overflow-wrap:anywhere
+}
+#chat{
+ height:330px;overflow-y:auto;background:#0d0a16;
+ border:1px solid #57347b;border-radius:12px;
+ padding:10px;margin:12px 0
+}
+.msg{
+ max-width:85%;padding:11px;margin:8px 0;
+ border-radius:12px;background:#302044;
+ overflow-wrap:anywhere;white-space:pre-wrap;
+ cursor:pointer;user-select:none
+}
+.mine{margin-left:auto;background:#7135ad}
+.msg small{
+ display:block;color:#e0c8f5;font-size:10px;margin-top:6px
+}
+.msg.unsent{opacity:.7;font-style:italic}
+.row{display:flex;gap:7px;align-items:center}
+.row input{flex:1;min-width:0}
+.row button{margin-top:0}
+#status{text-align:center;color:#d8b4fe;font-size:13px}
+#chatTitle{overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;margin-top:8px}
+.actions button{flex:1}
+.danger{background:#8d294f}
+.secondary{background:#443252}
+.note{
+ color:#b9a6ca;font-size:12px;text-align:center;line-height:1.5
+}
+.bottom-nav{
+ position:fixed;bottom:0;left:0;width:100%;min-height:72px;
+ display:flex;align-items:center;justify-content:space-around;
+ background:#120c20;border-top:1px solid #7135ad;
+ z-index:1000;padding:5px 2px env(safe-area-inset-bottom)
+}
+.bottom-nav a{
+ flex:1;min-width:0;text-align:center;text-decoration:none;
+ color:#b9a6ca;font-size:10px;padding:8px 1px;white-space:nowrap
+}
+.bottom-nav a span{display:block;font-size:21px;margin-bottom:5px}
+.bottom-nav a.active{color:#d8a4ff;text-shadow:0 0 10px #a855f7}
+
+/* Message action menu */
+#messageMenu{
+ display:none;position:fixed;inset:0;z-index:3000;
+ background:#000b;align-items:center;justify-content:center;padding:20px
+}
+#messageMenu.show{display:flex}
+.menuBox{
+ width:100%;max-width:330px;background:#211632;
+ border:1px solid #9b59d0;border-radius:15px;padding:17px
+}
+.menuBox h3{text-align:center;margin-top:0}
+.menuBox button{width:100%;margin:5px 0}
+.menuClose{background:#443252}
+#menuUnsend{background:#8d294f}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+
+<div class="card">
+<h1>PAK PARTY</h1>
+<h2>MESSAGES</h2>
+<p id="status">Checking login...</p>
+
+<h3>Find Members</h3>
+<input id="search" type="text" maxlength="40"
+ placeholder="Name, username or 7-digit UID">
+<button class="full" onclick="searchMembers()">SEARCH MEMBERS</button>
+<div id="members"></div>
+</div>
+
+<div class="card">
+<h2>MY INBOX</h2>
+<p class="note">Your received and sent conversations appear here.</p>
+<button class="full secondary" onclick="loadInbox()">REFRESH INBOX</button>
+<div id="inbox"><p class="note">Loading conversations...</p></div>
+</div>
+
+<div class="card">
+<h2 id="chatTitle">Select a Member</h2>
+
+<div class="actions">
+<button class="secondary" onclick="loadMessages()" id="refreshBtn" disabled>
+Refresh Chat
+</button>
+<button class="danger" onclick="toggleBlock()" id="blockBtn" disabled>
+Block
+</button>
+</div>
+
+<div id="chat">
+<p class="note">Select a member or open a conversation from your Inbox.</p>
+</div>
+
+<div class="row">
+<input id="messageInput" type="text" maxlength="2000"
+ placeholder="Write a message..." disabled>
+<button id="sendBtn" onclick="sendMessage()" disabled>SEND</button>
+</div>
+
+<p class="note">
+Be respectful. Never share passwords, home addresses,
+phone numbers or other private information.
+</p>
+</div>
+
+<div id="messageMenu">
+ <div class="menuBox">
+  <h3>Message Options</h3>
+  <button onclick="copySelectedMessage()">COPY</button>
+  <button class="secondary" onclick="deleteSelectedMessage()">DELETE FOR ME</button>
+  <button id="menuUnsend" onclick="unsendSelectedMessage()">UNSEND FOR EVERYONE</button>
+  <button class="menuClose" onclick="closeMessageMenu()">CANCEL</button>
+ </div>
+</div>
+
+<nav class="bottom-nav">
+<a href="friends.html"><span>⌂</span>Main</a>
+<a href="messages.html" class="active"><span>💬</span>Messages</a>
+<a href="create-room.html"><span>+</span>Live</a>
+<a href="profile.html"><span>👤</span>My Profile</a>
+</nav>
+
+<script>
+const SUPABASE_URL =
+"https://qgfvrjvwhbvpyqjofzsz.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
+
+const client = window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
+
+let currentUser=null;
+let selectedMember=null;
+let isBlocked=false;
+let refreshBusy=false;
+let selectedMessage=null;
+let longPressTimer=null;
+let longPressTriggered=false;
+
+const statusBox=document.getElementById("status");
+const chatBox=document.getElementById("chat");
+
+function status(text){
+ statusBox.textContent=text;
+}
+
+function addText(parent,text){
+ const element=document.createElement("p");
+ element.textContent=text;
+ parent.appendChild(element);
+}
+
+function setChatMessage(text){
+ chatBox.replaceChildren();
+ addText(chatBox,text);
+}
+
+// LOGIN
+async function start(){
+ const {data,error}=await client.auth.getSession();
+
+ if(error || !data.session){
+  location.href="login.html";
+  return;
+ }
+
+ currentUser=data.session.user;
+ status("Logged in successfully.");
+ await loadInbox();
+}
+
+// SEARCH MEMBERS
+async function searchMembers(){
+ if(!currentUser)return;
+
+ const term=document.getElementById("search").value.trim();
+ const box=document.getElementById("members");
+ box.replaceChildren();
+
+ if(term.length<2){
+  status("Enter at least 2 characters.");
+  return;
+ }
+
+ status("Searching members...");
+
+ let query=client.from("profiles")
+ .select("id,member_id,username,display_name,avatar_url")
+ .neq("id",currentUser.id).limit(20);
+
+ if(/^\d+$/.test(term)){
+  query=query.eq("member_id",Number(term));
+ }else{
+  const safeTerm=term.replace(/[,%()]/g," ").trim();
+  if(!safeTerm){
+   status("Please enter a valid search term.");
+   return;
+  }
+  query=query.or(
+   "display_name.ilike.%"+safeTerm+
+   "%,username.ilike.%"+safeTerm+"%"
+  );
+ }
+
+ const {data,error}=await query;
+
+ if(error){
+  status("Search error: "+error.message);
+  return;
+ }
+
+ if(!data || data.length===0){
+  status("No members found.");
+  return;
+ }
+
+ status("Members found: "+data.length);
+
+ data.forEach(member=>{
+  const item=document.createElement("div");
+  item.className="member";
+
+  const name=document.createElement("strong");
+  name.textContent=member.display_name||member.username||"Member";
+
+  const detail=document.createElement("small");
+  detail.textContent="UID: "+(member.member_id||"Not available");
+
+  item.append(name,detail);
+  item.addEventListener("click",()=>openChat(member));
+  box.appendChild(item);
+ });
+}
+
+// GET HIDDEN MESSAGE IDS
+async function getHiddenMessageIds(){
+ const {data,error}=await client
+ .from("message_hidden_by")
+ .select("message_id")
+ .eq("user_id",currentUser.id);
+
+ if(error)throw error;
+
+ return new Set((data||[]).map(x=>String(x.message_id)));
+}
+
+// INBOX
+async function loadInbox(){
+ if(!currentUser||refreshBusy)return;
+
+ refreshBusy=true;
+ const box=document.getElementById("inbox");
+ box.replaceChildren();
+
+ try{
+  const hiddenIds=await getHiddenMessageIds();
+
+  const {data:messages,error}=await client
+   .from("direct_messages")
+   .select("id,sender_id,receiver_id,message,created_at,is_unsent")
+   .or(
+    "sender_id.eq."+currentUser.id+
+    ",receiver_id.eq."+currentUser.id
+   )
+   .order("created_at",{ascending:false})
+   .limit(200);
+
+  if(error)throw error;
+
+  const visible=(messages||[]).filter(m=>
+   !m.is_unsent&&!hiddenIds.has(String(m.id))
+  );
+
+  if(visible.length===0){
+   addText(box,"No conversations yet. Search a member to start chatting.");
+   return;
+  }
+
+  const latest={};
+
+  visible.forEach(m=>{
+   const otherId=m.sender_id===currentUser.id
+    ?m.receiver_id:m.sender_id;
+   if(!latest[otherId])latest[otherId]=m;
+  });
+
+  const ids=Object.keys(latest);
+
+  const {data:profiles,error:profileError}=await client
+   .from("profiles")
+   .select("id,member_id,username,display_name,avatar_url")
+   .in("id",ids);
+
+  if(profileError)throw profileError;
+
+  const profileMap={};
+  (profiles||[]).forEach(p=>profileMap[p.id]=p);
+
+  ids.forEach(id=>{
+   const p=profileMap[id];
+   const m=latest[id];
+
+   const item=document.createElement("div");
+   item.className="member";
+
+   const name=document.createElement("strong");
+   name.textContent=p
+    ?(p.display_name||p.username||"Member"):"Member";
+
+   const uid=document.createElement("small");
+   uid.textContent="UID: "+
+    (p&&p.member_id?p.member_id:"Not available");
+
+   const preview=document.createElement("small");
+   preview.textContent=
+    (m.sender_id===currentUser.id?"You: ":"")+m.message;
+
+   const time=document.createElement("small");
+   time.textContent=new Date(m.created_at).toLocaleString();
+
+   item.append(name,uid,preview,time);
+
+   item.addEventListener("click",()=>{
+    if(p)openChat(p);
+    else status("This member profile could not be found.");
+   });
+
+   box.appendChild(item);
+  });
+
+ }catch(error){
+  addText(box,"Inbox error: "+error.message);
+ }finally{
+  refreshBusy=false;
+ }
+}
+
+// OPEN CHAT
+async function openChat(member){
+ selectedMember=member;
+
+ document.getElementById("chatTitle").textContent=
+  member.display_name||member.username||"Member";
+
+ document.getElementById("messageInput").disabled=false;
+ document.getElementById("refreshBtn").disabled=false;
+ document.getElementById("blockBtn").disabled=false;
+
+ await loadBlockState();
+ await loadMessages();
+}
+
+// BLOCK STATUS
+async function loadBlockState(){
+ if(!selectedMember)return;
+
+ const {data,error}=await client
+  .from("user_blocks")
+  .select("blocked_id")
+  .eq("blocker_id",currentUser.id)
+  .eq("blocked_id",selectedMember.id)
+  .maybeSingle();
+
+ if(error){
+  status("Could not check block status.");
+  return;
+ }
+
+ isBlocked=!!data;
+
+ document.getElementById("blockBtn").textContent=
+  isBlocked?"Unblock":"Block";
+
+ document.getElementById("sendBtn").disabled=isBlocked;
+ document.getElementById("messageInput").disabled=isBlocked;
+}
+
+// LOAD CHAT
+async function loadMessages(silent=false){
+ if(!selectedMember||!currentUser)return;
+
+ if(!silent)setChatMessage("Loading messages...");
+
+ try{
+  const hiddenIds=await getHiddenMessageIds();
+
+  const columns="id,sender_id,receiver_id,message,created_at,read_at,is_unsent";
+
+  const first=await client.from("direct_messages")
+   .select(columns)
+   .eq("sender_id",currentUser.id)
+   .eq("receiver_id",selectedMember.id)
+   .order("created_at",{ascending:true}).limit(100);
+
+  const second=await client.from("direct_messages")
+   .select(columns)
+   .eq("sender_id",selectedMember.id)
+   .eq("receiver_id",currentUser.id)
+   .order("created_at",{ascending:true}).limit(100);
+
+  if(first.error||second.error){
+   throw first.error||second.error;
+  }
+
+  const all=[
+   ...(first.data||[]),
+   ...(second.data||[])
+  ];
+
+  all.sort((a,b)=>
+   new Date(a.created_at)-new Date(b.created_at)
+  );
+
+  // Mark received messages as read
+  const unread=all.filter(m=>
+   m.receiver_id===currentUser.id&&!m.read_at&&!m.is_unsent
+  ).map(m=>m.id);
+
+  if(unread.length){
+   const {error:readError}=await client
+    .from("direct_messages")
+    .update({read_at:new Date().toISOString()})
+    .in("id",unread);
+
+   if(readError){
+    console.warn("Read status update:",readError.message);
+   }
+  }
+
+  const messages=all.filter(m=>
+   !m.is_unsent&&!hiddenIds.has(String(m.id))
+  );
+
+  chatBox.replaceChildren();
+
+  if(messages.length===0){
+   addText(chatBox,"No messages yet. Say hello!");
+   return;
+  }
+
+  messages.slice(-100).forEach(m=>{
+   const bubble=document.createElement("div");
+   bubble.className="msg"+
+    (m.sender_id===currentUser.id?" mine":"");
+
+   const content=document.createElement("div");
+   content.textContent=m.message;
+
+   const time=document.createElement("small");
+   time.textContent=new Date(m.created_at).toLocaleString();
+
+   bubble.append(content,time);
+
+   // Open options by long press or right-click
+   bubble.addEventListener("contextmenu",event=>{
+    event.preventDefault();
+    showMessageMenu(m);
+   });
+
+   bubble.addEventListener("touchstart",()=>{
+    longPressTriggered=false;
+    longPressTimer=setTimeout(()=>{
+     longPressTriggered=true;
+     showMessageMenu(m);
+    },600);
+   },{passive:true});
+
+   bubble.addEventListener("touchend",()=>{
+    clearTimeout(longPressTimer);
+   });
+
+   bubble.addEventListener("touchmove",()=>{
+    clearTimeout(longPressTimer);
+   });
+
+   bubble.addEventListener("click",()=>{
+    if(longPressTriggered){
+     longPressTriggered=false;
+    }
+   });
+
+   chatBox.appendChild(bubble);
+  });
+
+  chatBox.scrollTop=chatBox.scrollHeight;
+
+ }catch(error){
+  if(!silent)setChatMessage("Could not load messages: "+error.message);
+ }
+}
+
+// MESSAGE MENU
+function showMessageMenu(message){
+ selectedMessage=message;
+
+ document.getElementById("menuUnsend").style.display=
+  message.sender_id===currentUser.id?"block":"none";
+
+ document.getElementById("messageMenu").classList.add("show");
+}
+
+function closeMessageMenu(){
+ document.getElementById("messageMenu").classList.remove("show");
+ selectedMessage=null;
+}
+
+// COPY
+async function copySelectedMessage(){
+ if(!selectedMessage)return;
+
+ try{
+  await navigator.clipboard.writeText(selectedMessage.message);
+  status("Message copied.");
+ }catch(error){
+  status("Copy was not available on this device.");
+ }
+
+ closeMessageMenu();
+}
+
+// DELETE FOR ME
+async function deleteSelectedMessage(){
+ if(!selectedMessage)return;
+
+ const confirmed=confirm(
+  "Delete this message only from your chat?"
+ );
+
+ if(!confirmed)return;
+
+ const id=selectedMessage.id;
+ closeMessageMenu();
+
+ const {error}=await client.rpc("hide_direct_message",{
+  p_message_id:id
+ });
+
+ if(error){
+  status("Delete error: "+error.message);
+  return;
+ }
+
+ status("Message deleted from your chat.");
+ await loadMessages();
+ await loadInbox();
+}
+
+// UNSEND FOR EVERYONE
+async function unsendSelectedMessage(){
+ if(!selectedMessage||selectedMessage.sender_id!==currentUser.id)return;
+
+ const confirmed=confirm(
+  "Unsend this message for both people?"
+ );
+
+ if(!confirmed)return;
+
+ const id=selectedMessage.id;
+ closeMessageMenu();
+
+ const {error}=await client.rpc("unsend_direct_message",{
+  p_message_id:id
+ });
+
+ if(error){
+  status("Unsend error: "+error.message);
+  return;
+ }
+
+ status("Message unsent for everyone.");
+ await loadMessages();
+ await loadInbox();
+}
+
+// SEND MESSAGE
+async function sendMessage(){
+ if(!selectedMember||!currentUser||isBlocked)return;
+
+ const input=document.getElementById("messageInput");
+ const text=input.value.trim();
+
+ if(!text){
+  status("Please write a message first.");
+  return;
+ }
+
+ if(text.length>2000){
+  status("Message is too long.");
+  return;
+ }
+
+ const button=document.getElementById("sendBtn");
+ button.disabled=true;
+
+ const {error}=await client.from("direct_messages").insert({
+  sender_id:currentUser.id,
+  receiver_id:selectedMember.id,
+  message:text
+ });
+
+ if(error){
+  status("Message not sent: "+error.message);
+  button.disabled=false;
+  return;
+ }
+
+ input.value="";
+ status("Message sent successfully.");
+
+ await loadMessages();
+ await loadInbox();
+
+ button.disabled=isBlocked;
+}
+
+// BLOCK AND UNBLOCK
+async function toggleBlock(){
+ if(!selectedMember||!currentUser)return;
+
+ const button=document.getElementById("blockBtn");
+ button.disabled=true;
+
+ if(!isBlocked){
+  const confirmed=confirm(
+   "Block this member? You will not be able to send messages to them."
+  );
+
+  if(!confirmed){
+   button.disabled=false;
+   return;
+  }
+
+  const {error}=await client.from("user_blocks").insert({
+   blocker_id:currentUser.id,
+   blocked_id:selectedMember.id
+  });
+
+  if(error){
+   status("Block error: "+error.message);
+   button.disabled=false;
+   return;
+  }
+
+  isBlocked=true;
+  status("Member blocked.");
+
+ }else{
+  const {error}=await client.from("user_blocks")
+   .delete()
+   .eq("blocker_id",currentUser.id)
+   .eq("blocked_id",selectedMember.id);
+
+  if(error){
+   status("Unblock error: "+error.message);
+   button.disabled=false;
+   return;
+  }
+
+  isBlocked=false;
+  status("Member unblocked.");
+ }
+
+ button.textContent=isBlocked?"Unblock":"Block";
+ document.getElementById("messageInput").disabled=isBlocked;
+ document.getElementById("sendBtn").disabled=isBlocked;
+ button.disabled=false;
+}
+
+// ENTER TO SEND
+document.getElementById("messageInput")
+.addEventListener("keydown",event=>{
+ if(event.key==="Enter"){
+  event.preventDefault();
+  sendMessage();
+ }
+});
+
+// CLOSE MENU WHEN TAPPING OUTSIDE
+document.getElementById("messageMenu")
+.addEventListener("click",event=>{
+ if(event.target.id==="messageMenu"){
+  closeMessageMenu();
+ }
+});
+
+// AUTO REFRESH
+setInterval(async()=>{
+ if(!currentUser)return;
+ await loadInbox();
+ if(selectedMember)await loadMessages(true);
+},10000);
+
+// START
+start();
+</script>
+</body>
+ </html>
+
 }
 
 .card{
