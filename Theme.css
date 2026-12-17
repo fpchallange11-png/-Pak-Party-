@@ -1,0 +1,178 @@
+
+/* =================================
+   PAK PARTY - GLOBAL GREEN THEME
+================================= */
+
+:root{
+ --dark-green:#041c13;
+ --deep-green:#073b27;
+ --green:#16834b;
+ --light-green:#8be0a8;
+ --soft-green:#b9f5ce;
+ --white:#ffffff;
+ --yellow:#f5d76e;
+ --border-green:#38a66c;
+}
+
+/* MAIN PAGE */
+
+html{
+ color-scheme:dark;
+}
+
+body{
+ background:linear-gradient(160deg,#031b12,#073b27,#061c14) !important;
+ color:var(--white) !important;
+}
+
+/* HEADINGS AND TEXT */
+
+h1,h2,h3,h4{
+ color:var(--white) !important;
+}
+
+label{
+ color:var(--soft-green) !important;
+}
+
+p,.small,footer{
+ color:#c6e8d2;
+}
+
+/* CARDS AND SECTIONS */
+
+.card,
+.profile,
+.section,
+.stat,
+.gift{
+ background:linear-gradient(145deg,#0c3b29,#092b20) !important;
+ border:1px solid var(--border-green) !important;
+ color:var(--white) !important;
+ box-shadow:0 6px 20px #0008,0 0 12px #16834b33;
+}
+
+/* PROFILE BADGES */
+
+.badge{
+ background:var(--green) !important;
+ color:var(--white) !important;
+}
+
+/* INPUTS */
+
+input,
+textarea,
+select{
+ background:#052719 !important;
+ color:var(--white) !important;
+ border:1px solid var(--border-green) !important;
+}
+
+input::placeholder,
+textarea::placeholder{
+ color:#b2d8c0 !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus{
+ outline:none;
+ border-color:var(--light-green) !important;
+ box-shadow:0 0 10px #8be0a855;
+}
+
+/* BUTTONS */
+
+button{
+ background:linear-gradient(135deg,#16834b,#8be0a8) !important;
+ color:#062719 !important;
+ border:1px solid var(--soft-green) !important;
+ box-shadow:0 5px 12px #0007,0 0 12px #8be0a833;
+}
+
+button.secondary{
+ background:linear-gradient(135deg,#073b27,#16834b) !important;
+ color:var(--white) !important;
+}
+
+/* AVATAR */
+
+.avatar{
+ background:linear-gradient(145deg,#16834b,#073b27) !important;
+ border-color:var(--light-green) !important;
+ box-shadow:0 0 20px #8be0a866,0 5px 12px #0009 !important;
+}
+
+.avatar.gold{
+ border-color:var(--yellow) !important;
+ box-shadow:0 0 20px #f5d76e99 !important;
+}
+
+.avatar.pink{
+ border-color:var(--light-green) !important;
+ box-shadow:0 0 20px #8be0a899 !important;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav{
+ background:linear-gradient(180deg,#0b3d2a,#041c13) !important;
+ border-top:1px solid var(--border-green) !important;
+ box-shadow:0 -5px 20px #0009 !important;
+}
+
+.bottom-nav a{
+ color:var(--white) !important;
+ background:transparent !important;
+ text-shadow:0 2px 5px #0009;
+}
+
+.bottom-nav a span{
+ color:var(--white) !important;
+ text-shadow:0 3px 5px #000,0 0 10px #8be0a899;
+ filter:drop-shadow(0 3px 3px #0009);
+}
+
+.bottom-nav a.active{
+ color:var(--white) !important;
+ text-shadow:0 0 12px #ffffff99;
+}
+
+.bottom-nav a.active span{
+ color:var(--white) !important;
+ text-shadow:0 0 12px #ffffff,0 3px 5px #000;
+}
+
+.bottom-nav a.create span{
+ color:var(--white) !important;
+ text-shadow:0 0 12px #8be0a8,0 3px 5px #000;
+}
+
+/* PROFILE STATS AND COUNTS */
+
+.stat strong,
+#followers,
+#following,
+#friends{
+ color:var(--light-green) !important;
+}
+
+/* MESSAGES */
+
+#message{
+ color:var(--soft-green) !important;
+}
+
+/* LINKS */
+
+a{
+ -webkit-tap-highlight-color:transparent;
+}
+
+/* TOUCH EFFECT */
+
+button:active,
+.bottom-nav a:active{
+ transform:scale(.96);
+  }
