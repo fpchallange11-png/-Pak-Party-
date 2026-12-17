@@ -473,6 +473,8 @@ async function searchUsers(){
  showMessage(data.length+" members found.");
 }
 
+
+
 async function loadRooms(){
 
  const box=document.getElementById("rooms");
@@ -480,7 +482,7 @@ async function loadRooms(){
 
  const {data:rooms,error}=await client
   .from("rooms")
-  .select("id,owner_id,room_name,description,room_status,thumbnail_url,created_at")
+  .select("id,owner_id,room_name,description,room_status,thumbnail_url,created_at,mic_slots")
   .eq("room_status","active")
   .order("created_at",{ascending:false});
 
@@ -503,17 +505,17 @@ async function loadRooms(){
   .in("id",ownerIds);
 
  if(ownerError){
-  empty(box,"Could not load room owners.");
+  empty(box,"Could not load room owners: "+ownerError.message);
   return;
  }
 
  const {data:members,error:membersError}=await client
   .from("room_members")
-  .select("room_id")
+  .select("room_id,user_id,seat_number")
   .in("room_id",roomIds);
 
  if(membersError){
-  empty(box,"Could not load room member counts.");
+  empty(box,"Could not load room member counts: "+membersError.message);
   return;
  }
 
@@ -522,12 +524,22 @@ async function loadRooms(){
  );
 
  const countMap=new Map();
+ const micMap=new Map();
 
  (members||[]).forEach(member=>{
+
   countMap.set(
    member.room_id,
    (countMap.get(member.room_id)||0)+1
   );
+
+  if(member.seat_number!==null){
+   micMap.set(
+    member.room_id,
+    (micMap.get(member.room_id)||0)+1
+   );
+  }
+
  });
 
  box.replaceChildren();
@@ -536,9 +548,15 @@ async function loadRooms(){
 
   const owner=ownerMap.get(room.owner_id);
   const count=countMap.get(room.id)||0;
+  const micCount=micMap.get(room.id)||0;
 
   const card=document.createElement("div");
   card.className="room-card";
+  card.style.cursor="pointer";
+
+  card.addEventListener("click",()=>{
+   location.href="room.html?room="+encodeURIComponent(room.id);
+  });
 
   if(room.thumbnail_url){
    const cover=document.createElement("img");
@@ -569,11 +587,14 @@ async function loadRooms(){
   const people=document.createElement("span");
   people.textContent="People: "+count;
 
+  const mic=document.createElement("span");
+  mic.textContent="On Mic: "+micCount+"/"+room.mic_slots;
+
   const live=document.createElement("span");
   live.className="room-live";
   live.textContent="LIVE";
 
-  info.append(people,live);
+  info.append(people,mic,live);
   content.append(title,ownerName,info);
 
   card.appendChild(content);
@@ -581,6 +602,7 @@ async function loadRooms(){
 
  });
 }
+
  
 async function start(){
 
