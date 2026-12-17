@@ -725,6 +725,9 @@ async function start(){
 
     setStatus("Checking login...");
 
+    setStatus("Testing Supabase connection...");
+console.log("Supabase client created");
+
     let timer;
 
     const result = await Promise.race([
