@@ -707,6 +707,8 @@ async function unsendForEveryone(){
   }
 }
 
+JavaScript
+
 async function start(){
   try{
     setStatus("Connecting to Supabase...");
@@ -719,12 +721,32 @@ async function start(){
       SUPABASE_URL,
       SUPABASE_KEY
     );
-  
-  } catch(error) {
-    console.error("Startup error:", error);
+
+    setStatus("Checking login...");
+
+    const {data,error} = await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(!data.session){
+      currentUser = null;
+      showEmpty($("inboxList"),"Please login first.");
+      setStatus("Please login first.");
+      return;
+    }
+
+    currentUser = data.session.user;
+
+    setStatus("Logged in. Loading inbox...");
+
+    await loadInbox();
+
+  }catch(error){
+    console.error("Startup error:",error);
     setStatus("Page error: " + (error.message || "Unknown error"));
   }
 }
+
 
 $("inboxRefreshBtn").addEventListener("click", loadInbox);
 $("chatRefreshBtn").addEventListener("click", loadMessages);
