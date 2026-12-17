@@ -620,6 +620,33 @@ async function start(){
  if(!ok)return;
  
  await loadRooms();
+ 
+const roomsChannel = client
+ .channel("main-live-rooms")
+ .on(
+  "postgres_changes",
+  {
+   event:"*",
+   schema:"public",
+   table:"rooms"
+  },
+  ()=>{
+   loadRooms();
+  }
+ )
+ .on(
+  "postgres_changes",
+  {
+   event:"*",
+   schema:"public",
+   table:"room_members"
+  },
+  ()=>{
+   loadRooms();
+  }
+ )
+ .subscribe();
+ 
 
  showMessage("Welcome to PAK PARTY Main.");
 
