@@ -9,409 +9,66 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
-  background:#090711;
-  color:#fff;
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-  padding-bottom:85px;
-}
-
+body{background:#090711;color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:85px}
 button,input{font-family:inherit}
-
-.header{
-  background:#171126;
-  padding:17px 15px;
-  border-bottom:1px solid #302344;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-
-.brand{
-  font-size:19px;
-  font-weight:bold;
-  color:#d9b5ff;
-}
-
-.header-right{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
-.page-title{
-  font-size:12px;
-  color:#bca9d4;
-  letter-spacing:1px;
-  margin-top:4px;
-}
-
-.small-btn{
-  border:1px solid #69469a;
-  background:#28183d;
-  color:#fff;
-  border-radius:20px;
-  padding:9px 14px;
-  font-size:12px;
-  cursor:pointer;
-}
-
-.status{
-  color:#a99ab9;
-  font-size:11px;
-  padding:10px 15px;
-}
-
-.section{
-  max-width:650px;
-  margin:8px auto;
-  padding:0 12px;
-}
-
-.card{
-  background:#151020;
-  border:1px solid #302344;
-  border-radius:14px;
-  padding:14px;
-}
-
-.section-heading{
-  font-size:13px;
-  color:#d7b8ff;
-  font-weight:bold;
-  letter-spacing:1px;
-  margin-bottom:14px;
-}
-
-#inboxList{
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-}
-
-.person{
-  display:flex;
-  align-items:center;
-  gap:11px;
-  padding:11px;
-  background:#21182e;
-  border:1px solid #352747;
-  border-radius:12px;
-  cursor:pointer;
-  min-width:0;
-}
-
+.header{background:#171126;padding:17px 15px;border-bottom:1px solid #302344;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:19px;font-weight:bold;color:#d9b5ff}
+.header-right{display:flex;align-items:center;gap:10px}
+.page-title{font-size:12px;color:#bca9d4;letter-spacing:1px;margin-top:4px}
+.small-btn{border:1px solid #69469a;background:#28183d;color:#fff;border-radius:20px;padding:9px 14px;font-size:12px;cursor:pointer}
+.status{color:#a99ab9;font-size:11px;padding:10px 15px;overflow-wrap:anywhere}
+.section{max-width:650px;margin:8px auto;padding:0 12px}
+.card{background:#151020;border:1px solid #302344;border-radius:14px;padding:14px}
+.section-heading{font-size:13px;color:#d7b8ff;font-weight:bold;letter-spacing:1px;margin-bottom:14px}
+#inboxList{display:flex;flex-direction:column;gap:9px}
+.person{display:flex;align-items:center;gap:11px;padding:11px;background:#21182e;border:1px solid #352747;border-radius:12px;cursor:pointer;min-width:0}
 .person:active{background:#30203f}
-
-.avatar{
-  width:48px;
-  height:48px;
-  border-radius:50%;
-  object-fit:cover;
-  flex-shrink:0;
-  background:#49345f;
-  border:2px solid #8055a9;
-}
-
-.person-info{
-  flex:1;
-  min-width:0;
-}
-
-.person-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-
-.person-name{
-  font-size:14px;
-  font-weight:bold;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.person-time{
-  font-size:10px;
-  color:#9e91ad;
-  white-space:nowrap;
-}
-
-.person-uid{
-  font-size:10px;
-  color:#a88bc4;
-  margin-top:3px;
-}
-
-.person-preview{
-  font-size:12px;
-  color:#b8adca;
-  margin-top:5px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.unread{
-  min-width:19px;
-  height:19px;
-  padding:0 5px;
-  border-radius:20px;
-  background:#b52e73;
-  color:white;
-  font-size:10px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
-}
-
-.empty{
-  text-align:center;
-  color:#998ba9;
-  font-size:13px;
-  padding:30px 10px;
-}
-
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#49345f;border:2px solid #8055a9}
+.person-info{flex:1;min-width:0}
+.person-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.person-name{font-size:14px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person-time{font-size:10px;color:#9e91ad;white-space:nowrap}
+.person-uid{font-size:10px;color:#a88bc4;margin-top:3px}
+.person-preview{font-size:12px;color:#b8adca;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unread{min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b52e73;color:white;font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.empty{text-align:center;color:#998ba9;font-size:13px;padding:30px 10px}
 #chatView{display:none}
-
-.chat-header{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin-bottom:12px;
-}
-
-.back-btn{
-  border:1px solid #60427d;
-  background:#28183d;
-  color:#fff;
-  border-radius:9px;
-  padding:9px 12px;
-  cursor:pointer;
-}
-
-.chat-person{
-  flex:1;
-  min-width:0;
-}
-
-.chat-person strong{
-  display:block;
-  font-size:14px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.chat-person small{
-  display:block;
-  color:#a996bb;
-  font-size:10px;
-  margin-top:3px;
-}
-
-.chat-actions{
-  display:flex;
-  gap:6px;
-}
-
-.action-btn{
-  background:#28183d;
-  border:1px solid #60427d;
-  color:#fff;
-  border-radius:8px;
-  padding:8px;
-  font-size:11px;
-  cursor:pointer;
-}
-
-#chatBox{
-  height:55vh;
-  min-height:300px;
-  max-height:570px;
-  overflow-y:auto;
-  background:#0e0a17;
-  border:1px solid #302344;
-  border-radius:12px;
-  padding:12px;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-}
-
-.message-row{
-  display:flex;
-  flex-direction:column;
-  max-width:83%;
-}
-
+.chat-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back-btn{border:1px solid #60427d;background:#28183d;color:#fff;border-radius:9px;padding:9px 12px;cursor:pointer}
+.chat-person{flex:1;min-width:0}
+.chat-person strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-person small{display:block;color:#a996bb;font-size:10px;margin-top:3px}
+.chat-actions{display:flex;gap:6px}
+.action-btn{background:#28183d;border:1px solid #60427d;color:#fff;border-radius:8px;padding:8px;font-size:11px;cursor:pointer}
+#chatBox{height:55vh;min-height:300px;max-height:570px;overflow-y:auto;background:#0e0a17;border:1px solid #302344;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.message-row{display:flex;flex-direction:column;max-width:83%}
 .message-row.mine{align-self:flex-end;align-items:flex-end}
 .message-row.theirs{align-self:flex-start;align-items:flex-start}
-
-.bubble{
-  padding:10px 12px;
-  border-radius:13px;
-  font-size:13px;
-  line-height:1.45;
-  word-break:break-word;
-  white-space:pre-wrap;
-}
-
-.mine .bubble{
-  background:#58347e;
-  border-bottom-right-radius:4px;
-}
-
-.theirs .bubble{
-  background:#282032;
-  border-bottom-left-radius:4px;
-}
-
-.message-time{
-  color:#92849f;
-  font-size:9px;
-  margin-top:4px;
-  padding:0 4px;
-}
-
-.composer{
-  display:flex;
-  gap:8px;
-  margin-top:11px;
-}
-
-#messageInput{
-  flex:1;
-  min-width:0;
-  background:#21182e;
-  color:#fff;
-  border:1px solid #49345e;
-  border-radius:22px;
-  padding:12px 15px;
-  outline:none;
-  font-size:13px;
-}
-
-#sendBtn{
-  background:#8751b5;
-  border:0;
-  color:white;
-  border-radius:22px;
-  padding:0 19px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
+.bubble{padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+.mine .bubble{background:#58347e;border-bottom-right-radius:4px}
+.theirs .bubble{background:#282032;border-bottom-left-radius:4px}
+.message-time{color:#92849f;font-size:9px;margin-top:4px;padding:0 4px}
+.composer{display:flex;gap:8px;margin-top:11px}
+#messageInput{flex:1;min-width:0;background:#21182e;color:#fff;border:1px solid #49345e;border-radius:22px;padding:12px 15px;outline:none;font-size:13px}
+#sendBtn{background:#8751b5;border:0;color:white;border-radius:22px;padding:0 19px;font-weight:bold;cursor:pointer}
 #sendBtn:disabled{opacity:.5}
-
-#searchModal{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:20;
-  background:rgba(0,0,0,.82);
-  padding:35px 13px;
-  overflow-y:auto;
-}
-
-.search-panel{
-  max-width:550px;
-  margin:35px auto;
-  background:#171126;
-  border:1px solid #49345e;
-  border-radius:15px;
-  padding:15px;
-}
-
-.search-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:13px;
-  color:#dfc4ff;
-  font-weight:bold;
-}
-
-#searchInput{
-  width:100%;
-  background:#0e0a17;
-  border:1px solid #49345e;
-  color:white;
-  border-radius:10px;
-  padding:12px;
-  outline:none;
-  font-size:13px;
-}
-
-#searchResults{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  margin-top:12px;
-}
-
-#messageMenu{
-  display:none;
-  position:fixed;
-  z-index:30;
-  background:#21182e;
-  border:1px solid #7954a0;
-  border-radius:12px;
-  padding:6px;
-  width:190px;
-  box-shadow:0 5px 25px #000;
-}
-
-.menu-option{
-  display:block;
-  width:100%;
-  padding:11px;
-  text-align:left;
-  color:white;
-  background:transparent;
-  border:0;
-  border-radius:7px;
-  font-size:12px;
-  cursor:pointer;
-}
-
+#searchModal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.82);padding:35px 13px;overflow-y:auto}
+.search-panel{max-width:550px;margin:35px auto;background:#171126;border:1px solid #49345e;border-radius:15px;padding:15px}
+.search-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;color:#dfc4ff;font-weight:bold}
+#searchInput{width:100%;background:#0e0a17;border:1px solid #49345e;color:white;border-radius:10px;padding:12px;outline:none;font-size:13px}
+#searchResults{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#messageMenu{display:none;position:fixed;z-index:30;background:#21182e;border:1px solid #7954a0;border-radius:12px;padding:6px;width:190px;box-shadow:0 5px 25px #000}
+.menu-option{display:block;width:100%;padding:11px;text-align:left;color:white;background:transparent;border:0;border-radius:7px;font-size:12px;cursor:pointer}
 .menu-option:active{background:#49345e}
 .menu-option.danger{color:#ff8d9e}
-
-.bottom-nav{
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:10;
-  height:65px;
-  background:#171126;
-  border-top:1px solid #302344;
-  display:flex;
-  align-items:center;
-  justify-content:space-around;
-}
-
-.bottom-nav a{
-  color:#aa9ab9;
-  text-decoration:none;
-  font-size:11px;
-  text-align:center;
-  padding:10px 8px;
-}
-
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;height:65px;background:#171126;border-top:1px solid #302344;display:flex;align-items:center;justify-content:space-around}
+.bottom-nav a{color:#aa9ab9;text-decoration:none;font-size:11px;text-align:center;padding:10px 8px}
 .bottom-nav a.active{color:#dfbaff}
-
 @media(max-width:380px){
-  .brand{font-size:16px}
-  .small-btn{padding:8px 10px}
-  .chat-actions{gap:4px}
-  .action-btn{padding:7px 6px}
+.brand{font-size:16px}
+.small-btn{padding:8px 10px}
+.chat-actions{gap:4px}
+.action-btn{padding:7px 6px}
 }
 </style>
 </head>
@@ -432,7 +89,6 @@ button,input{font-family:inherit}
 <div class="status" id="status">Checking login...</div>
 
 <main class="section">
-
   <section id="inboxView">
     <div class="card">
       <div class="section-heading">MY INBOX</div>
@@ -466,7 +122,6 @@ button,input{font-family:inherit}
       </div>
     </div>
   </section>
-
 </main>
 
 <div id="searchModal">
@@ -495,30 +150,31 @@ button,input{font-family:inherit}
   <a href="profile.html">My Profile</a>
 </nav>
 
+<!-- This small script confirms that the page JavaScript is running. -->
 <script>
+document.getElementById("status").textContent = "Page JavaScript loaded";
+</script>
+
+<script>
+"use strict";
+
 const SUPABASE_URL = "https://qgfvrjvwhbvpyqjofzsz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DJjUGdJZy2zH6KZg4woubg_j8kAKtNY";
-document.getElementById("status").textContent = "JavaScript Started";
-  
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let currentUser = null;
-let selectedMember = null;
-let selectedMessage = null;
-let selectedMessageElement = null;
-let searchTimer = null;
-let refreshBusy = false;
-let pressTimer = null;
-let longPressTriggered = false;
 
 const $ = id => document.getElementById(id);
 
+let db = null;
+let currentUser = null;
+let selectedMember = null;
+let selectedMessage = null;
+let searchTimer = null;
+let inboxBusy = false;
+let messagesBusy = false;
+let pressTimer = null;
+let longPressTriggered = false;
+
 function setStatus(message){
   $("status").textContent = message;
-}
-
-function escapeText(value){
-  return String(value ?? "");
 }
 
 function displayName(profile){
@@ -527,10 +183,6 @@ function displayName(profile){
 
 function memberUID(profile){
   return profile.member_id || profile.id || "";
-}
-
-function avatarURL(profile){
-  return profile.avatar_url || "";
 }
 
 function formatTime(value){
@@ -550,10 +202,8 @@ function makeAvatar(profile){
   img.className = "avatar";
   img.alt = "Profile";
 
-  const url = avatarURL(profile);
-
-  if(url){
-    img.src = url;
+  if(profile.avatar_url){
+    img.src = profile.avatar_url;
     img.onerror = () => {
       img.onerror = null;
       img.removeAttribute("src");
@@ -563,8 +213,12 @@ function makeAvatar(profile){
   return img;
 }
 
-function getProfileById(id, profiles){
-  return profiles.find(p => p.id === id);
+function showEmpty(element,message){
+  element.replaceChildren();
+  const div = document.createElement("div");
+  div.className = "empty";
+  div.textContent = message;
+  element.appendChild(div);
 }
 
 async function getHiddenIds(){
@@ -578,13 +232,14 @@ async function getHiddenIds(){
     return new Set();
   }
 
-  return new Set((data || []).map(x => String(x.message_id)));
+  return new Set((data || []).map(item => String(item.message_id)));
 }
 
 async function loadInbox(){
-  if(!currentUser || refreshBusy) return;
+  if(!currentUser || inboxBusy) return;
 
-  refreshBusy = true;
+  inboxBusy = true;
+  $("inboxRefreshBtn").disabled = true;
 
   try{
     const {data:messages,error} = await db
@@ -598,30 +253,27 @@ async function loadInbox(){
 
     const hidden = await getHiddenIds();
 
-    const visible = (messages || []).filter(m =>
-      !m.is_unsent && !hidden.has(String(m.id))
+    const visible = (messages || []).filter(message =>
+      !message.is_unsent && !hidden.has(String(message.id))
     );
 
     const conversations = new Map();
 
-    visible.forEach(m => {
-      const otherId = m.sender_id === currentUser.id
-        ? m.receiver_id
-        : m.sender_id;
+    visible.forEach(message => {
+      const otherId = message.sender_id === currentUser.id
+        ? message.receiver_id
+        : message.sender_id;
 
       if(!otherId) return;
 
       if(!conversations.has(otherId)){
         conversations.set(otherId,{
-          latest:m,
+          latest:message,
           unread:0
         });
       }
 
-      if(
-        m.receiver_id === currentUser.id &&
-        !m.read_at
-      ){
+      if(message.receiver_id === currentUser.id && !message.read_at){
         conversations.get(otherId).unread++;
       }
     });
@@ -629,8 +281,8 @@ async function loadInbox(){
     const ids = Array.from(conversations.keys());
 
     if(ids.length === 0){
-      $("inboxList").innerHTML =
-        '<div class="empty">No conversations yet.</div>';
+      showEmpty($("inboxList"),"No conversations yet.");
+      setStatus("Logged in");
       return;
     }
 
@@ -642,12 +294,11 @@ async function loadInbox(){
     if(profileError) throw profileError;
 
     const profileMap = new Map(
-      (profiles || []).map(p => [p.id,p])
+      (profiles || []).map(profile => [profile.id,profile])
     );
 
     const sorted = ids
       .map(id => ({
-        id,
         profile:profileMap.get(id),
         conversation:conversations.get(id)
       }))
@@ -658,11 +309,11 @@ async function loadInbox(){
       );
 
     const list = $("inboxList");
-    list.innerHTML = "";
+    list.replaceChildren();
 
     if(sorted.length === 0){
-      list.innerHTML =
-        '<div class="empty">No conversations found.</div>';
+      showEmpty(list,"No conversations found.");
+      setStatus("Logged in");
       return;
     }
 
@@ -672,7 +323,6 @@ async function loadInbox(){
 
       const row = document.createElement("div");
       row.className = "person";
-
       row.appendChild(makeAvatar(profile));
 
       const info = document.createElement("div");
@@ -699,7 +349,7 @@ async function loadInbox(){
       preview.className = "person-preview";
       preview.textContent =
         (latest.sender_id === currentUser.id ? "You: " : "") +
-        latest.message;
+        (latest.message || "");
 
       info.append(top,uid,preview);
       row.appendChild(info);
@@ -709,22 +359,23 @@ async function loadInbox(){
         badge.className = "unread";
         badge.textContent = item.conversation.unread > 99
           ? "99+"
-          : item.conversation.unread;
+          : String(item.conversation.unread);
         row.appendChild(badge);
       }
 
       row.addEventListener("click",() => openChat(profile));
-
       list.appendChild(row);
     });
 
+    setStatus("Logged in");
+
   }catch(error){
-    console.error(error);
-    $("inboxList").innerHTML =
-      '<div class="empty">Could not load inbox. Please refresh.</div>';
-    setStatus("Inbox loading error: " + (error.message || "Unknown error"));
+    console.error("Inbox error:",error);
+    showEmpty($("inboxList"),"Could not load inbox. Please refresh.");
+    setStatus("Inbox error: " + (error.message || "Unknown error"));
   }finally{
-    refreshBusy = false;
+    inboxBusy = false;
+    $("inboxRefreshBtn").disabled = false;
   }
 }
 
@@ -736,10 +387,9 @@ async function openChat(profile){
 
   $("chatName").textContent = displayName(profile);
   $("chatUid").textContent = "UID: " + memberUID(profile);
-
   $("messageInput").value = "";
-  hideMessageMenu();
 
+  hideMessageMenu();
   await loadBlockState();
   await loadMessages();
 }
@@ -756,59 +406,65 @@ function backToInbox(){
 }
 
 async function loadBlockState(){
-  if(!selectedMember) return;
+  if(!selectedMember || !currentUser) return;
 
-  const {data,error} = await db
-    .from("user_blocks")
-    .select("blocker_id")
-    .eq("blocker_id",currentUser.id)
-    .eq("blocked_id",selectedMember.id)
-    .maybeSingle();
+  try{
+    const {data,error} = await db
+      .from("user_blocks")
+      .select("blocker_id")
+      .eq("blocker_id",currentUser.id)
+      .eq("blocked_id",selectedMember.id)
+      .maybeSingle();
 
-  if(error){
-    console.error(error);
+    if(error) throw error;
+
+    $("blockBtn").textContent = data ? "Unblock" : "Block";
+  }catch(error){
+    console.error("Block status error:",error);
+    $("blockBtn").textContent = "Block";
   }
-
-  $("blockBtn").textContent = data ? "Unblock" : "Block";
 }
 
 async function toggleBlock(){
-  if(!selectedMember) return;
+  if(!selectedMember || !currentUser) return;
 
-  const isBlocked = $("blockBtn").textContent === "Unblock";
+  const button = $("blockBtn");
+  const isBlocked = button.textContent === "Unblock";
+  button.disabled = true;
 
-  if(isBlocked){
-    const {error} = await db
-      .from("user_blocks")
-      .delete()
-      .eq("blocker_id",currentUser.id)
-      .eq("blocked_id",selectedMember.id);
+  try{
+    if(isBlocked){
+      const {error} = await db
+        .from("user_blocks")
+        .delete()
+        .eq("blocker_id",currentUser.id)
+        .eq("blocked_id",selectedMember.id);
 
-    if(error){
-      alert("Could not unblock: " + error.message);
-      return;
+      if(error) throw error;
+    }else{
+      const {error} = await db
+        .from("user_blocks")
+        .insert({
+          blocker_id:currentUser.id,
+          blocked_id:selectedMember.id
+        });
+
+      if(error) throw error;
     }
-  }else{
-    const {error} = await db
-      .from("user_blocks")
-      .insert({
-        blocker_id:currentUser.id,
-        blocked_id:selectedMember.id
-      });
 
-    if(error){
-      alert("Could not block: " + error.message);
-      return;
-    }
+    await loadBlockState();
+  }catch(error){
+    alert("Could not change block setting: " + error.message);
+  }finally{
+    button.disabled = false;
   }
-
-  await loadBlockState();
 }
 
 async function loadMessages(){
-  if(!selectedMember || refreshBusy) return;
+  if(!selectedMember || !currentUser || messagesBusy) return;
 
-  refreshBusy = true;
+  messagesBusy = true;
+  $("chatRefreshBtn").disabled = true;
 
   try{
     const otherId = selectedMember.id;
@@ -826,16 +482,15 @@ async function loadMessages(){
 
     const hidden = await getHiddenIds();
 
-    const visible = (data || []).filter(m =>
-      !m.is_unsent && !hidden.has(String(m.id))
+    const visible = (data || []).filter(message =>
+      !message.is_unsent && !hidden.has(String(message.id))
     );
 
     const unreadIds = visible
-      .filter(m =>
-        m.receiver_id === currentUser.id &&
-        !m.read_at
+      .filter(message =>
+        message.receiver_id === currentUser.id && !message.read_at
       )
-      .map(m => m.id);
+      .map(message => message.id);
 
     if(unreadIds.length){
       const {error:readError} = await db
@@ -847,56 +502,53 @@ async function loadMessages(){
     }
 
     const box = $("chatBox");
-    box.innerHTML = "";
+    box.replaceChildren();
 
     if(visible.length === 0){
-      box.innerHTML =
-        '<div class="empty">No messages yet. Start the conversation.</div>';
+      showEmpty(box,"No messages yet. Start the conversation.");
     }
 
-    visible.forEach(m => {
-      const mine = m.sender_id === currentUser.id;
+    visible.forEach(message => {
+      const mine = message.sender_id === currentUser.id;
 
       const row = document.createElement("div");
       row.className = "message-row " + (mine ? "mine" : "theirs");
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
-      bubble.textContent = m.message;
+      bubble.textContent = message.message || "";
 
       const time = document.createElement("div");
       time.className = "message-time";
-      time.textContent = formatTime(m.created_at);
+      time.textContent = formatTime(message.created_at);
 
       row.append(bubble,time);
 
       row.addEventListener("contextmenu",event => {
         event.preventDefault();
-        showMessageMenu(m,row,event.clientX,event.clientY);
+        showMessageMenu(message,event.clientX,event.clientY);
       });
 
       row.addEventListener("touchstart",event => {
         longPressTriggered = false;
-
         const touch = event.touches[0];
+        const x = touch.clientX;
+        const y = touch.clientY;
 
+        clearTimeout(pressTimer);
         pressTimer = setTimeout(() => {
           longPressTriggered = true;
-          showMessageMenu(m,row,touch.clientX,touch.clientY);
+          showMessageMenu(message,x,y);
         },550);
       },{passive:true});
 
-      row.addEventListener("touchend",() => {
-        clearTimeout(pressTimer);
-      });
-
-      row.addEventListener("touchmove",() => {
-        clearTimeout(pressTimer);
-      });
+      row.addEventListener("touchend",() => clearTimeout(pressTimer));
+      row.addEventListener("touchmove",() => clearTimeout(pressTimer));
 
       row.addEventListener("click",event => {
         if(longPressTriggered){
           event.preventDefault();
+          event.stopPropagation();
           longPressTriggered = false;
         }
       });
@@ -907,16 +559,16 @@ async function loadMessages(){
     box.scrollTop = box.scrollHeight;
 
   }catch(error){
-    console.error(error);
-    $("chatBox").innerHTML =
-      '<div class="empty">Could not load messages.</div>';
+    console.error("Messages error:",error);
+    showEmpty($("chatBox"),"Could not load messages: " + (error.message || "Unknown error"));
   }finally{
-    refreshBusy = false;
+    messagesBusy = false;
+    $("chatRefreshBtn").disabled = false;
   }
 }
 
 async function sendMessage(){
-  if(!selectedMember) return;
+  if(!selectedMember || !currentUser) return;
 
   const input = $("messageInput");
   const message = input.value.trim();
@@ -946,15 +598,13 @@ async function sendMessage(){
   }
 }
 
-function showMessageMenu(message,row,x,y){
+function showMessageMenu(message,x,y){
   selectedMessage = message;
-  selectedMessageElement = row;
-
-  const menu = $("messageMenu");
 
   $("unsendOption").style.display =
     message.sender_id === currentUser.id ? "block" : "none";
 
+  const menu = $("messageMenu");
   menu.style.display = "block";
 
   const maxX = window.innerWidth - 200;
@@ -972,7 +622,7 @@ async function copyMessage(){
   if(!selectedMessage) return;
 
   try{
-    await navigator.clipboard.writeText(selectedMessage.message);
+    await navigator.clipboard.writeText(selectedMessage.message || "");
     hideMessageMenu();
   }catch(error){
     alert("Copy is not available on this device.");
@@ -982,4 +632,14 @@ async function copyMessage(){
 async function deleteForMe(){
   if(!selectedMessage) return;
 
-  const {error} = await db.rpc("hide_dire
+  const messageId = selectedMessage.id;
+  hideMessageMenu();
+
+  try{
+    const {error} = await db.rpc("hide_direct_message",{
+      p_message_id:messageId
+    });
+
+    if(error) throw error;
+
+    sele
