@@ -473,6 +473,115 @@ async function searchUsers(){
  showMessage(data.length+" members found.");
 }
 
+async function loadRooms(){
+
+ const box=document.getElementById("rooms");
+ empty(box,"Loading live rooms...");
+
+ const {data:rooms,error}=await client
+  .from("rooms")
+  .select("id,owner_id,room_name,description,room_status,thumbnail_url,created_at")
+  .eq("room_status","active")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  empty(box,"Could not load rooms: "+error.message);
+  return;
+ }
+
+ if(!rooms || rooms.length===0){
+  empty(box,"No live rooms are available right now.");
+  return;
+ }
+
+ const ownerIds=[...new Set(rooms.map(r=>r.owner_id))];
+ const roomIds=rooms.map(r=>r.id);
+
+ const {data:owners,error:ownerError}=await client
+  .from("profiles")
+  .select("id,display_name,username,avatar_url")
+  .in("id",ownerIds);
+
+ if(ownerError){
+  empty(box,"Could not load room owners.");
+  return;
+ }
+
+ const {data:members,error:membersError}=await client
+  .from("room_members")
+  .select("room_id")
+  .in("room_id",roomIds);
+
+ if(membersError){
+  empty(box,"Could not load room member counts.");
+  return;
+ }
+
+ const ownerMap=new Map(
+  (owners||[]).map(owner=>[owner.id,owner])
+ );
+
+ const countMap=new Map();
+
+ (members||[]).forEach(member=>{
+  countMap.set(
+   member.room_id,
+   (countMap.get(member.room_id)||0)+1
+  );
+ });
+
+ box.replaceChildren();
+
+ rooms.forEach(room=>{
+
+  const owner=ownerMap.get(room.owner_id);
+  const count=countMap.get(room.id)||0;
+
+  const card=document.createElement("div");
+  card.className="room-card";
+
+  if(room.thumbnail_url){
+   const cover=document.createElement("img");
+   cover.className="room-cover";
+   cover.src=room.thumbnail_url;
+   cover.alt="Room thumbnail";
+   cover.onerror=()=>{
+    cover.remove();
+   };
+   card.appendChild(cover);
+  }
+
+  const content=document.createElement("div");
+  content.className="room-content";
+
+  const title=document.createElement("div");
+  title.className="room-title";
+  title.textContent=room.room_name||"Live Room";
+
+  const ownerName=document.createElement("div");
+  ownerName.className="room-owner";
+  ownerName.textContent="Host: "+
+   (owner?.display_name||owner?.username||"Party Member");
+
+  const info=document.createElement("div");
+  info.className="room-info";
+
+  const people=document.createElement("span");
+  people.textContent="People: "+count;
+
+  const live=document.createElement("span");
+  live.className="room-live";
+  live.textContent="LIVE";
+
+  info.append(people,live);
+  content.append(title,ownerName,info);
+
+  card.appendChild(content);
+  box.appendChild(card);
+
+ });
+}
+ 
 async function start(){
 
  const {data,error}=await client.auth.getSession();
@@ -487,6 +596,8 @@ async function start(){
  const ok=await loadFollowing();
 
  if(!ok)return;
+ 
+ await loadRooms();
 
  showMessage("Welcome to PAK PARTY Main.");
 
