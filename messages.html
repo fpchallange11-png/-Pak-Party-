@@ -725,6 +725,44 @@ async function start(){
 
     setStatus("Checking login...");
 
+    let timer;
+
+    const result = await Promise.race([
+      db.auth.getSession(),
+      new Promise((resolve,reject) => {
+        timer = setTimeout(() => {
+          reject(new Error("Login check timed out after 10 seconds."));
+        },10000);
+      })
+    ]);
+
+    clearTimeout(timer);
+
+    const {data,error} = result;
+
+    if(error) throw error;
+
+    if(!data.session){
+      currentUser = null;
+      showEmpty($("inboxList"),"Please login first.");
+      setStatus("Please login first.");
+      return;
+    }
+
+    currentUser = data.session.user;
+
+    setStatus("Logged in. Loading inbox...");
+
+    await loadInbox();
+
+  }catch(error){
+    console.error("Startup error:",error);
+    setStatus("Page error: " + (error.message || "Unknown error"));
+  }
+}
+  
+
+
     setStatus("Testing Supabase connection...");
 console.log("Supabase client created");
 
