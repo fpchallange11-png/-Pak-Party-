@@ -708,6 +708,7 @@ async function unsendForEveryone(){
 }
 
 
+
 async function start(){
   try{
     setStatus("Connecting to Supabase...");
@@ -723,51 +724,7 @@ async function start(){
 
     setStatus("Checking login...");
 
-    let timer;
-
-    const result = await Promise.race([
-      db.auth.getSession(),
-      new Promise((resolve,reject) => {
-        timer = setTimeout(() => {
-          reject(new Error("Login check timed out after 10 seconds."));
-        },10000);
-      })
-    ]);
-
-    clearTimeout(timer);
-
-    const {data,error} = result;
-
-    if(error) throw error;
-
-    if(!data.session){
-      currentUser = null;
-      showEmpty($("inboxList"),"Please login first.");
-      setStatus("Please login first.");
-      return;
-    }
-
-    currentUser = data.session.user;
-
-    setStatus("Logged in. Loading inbox...");
-
-    await loadInbox();
-
-
-
-    const result = await Promise.race([
-      db.auth.getSession(),
-      new Promise((resolve,reject) => {
-        timer = setTimeout(
-          () => reject(new Error("Login check timed out after 10 seconds.")),
-          10000
-        );
-      })
-    ]);
-
-    clearTimeout(timer);
-
-    const {data,error} = result;
+    const {data,error} = await db.auth.getSession();
 
     if(error) throw error;
 
