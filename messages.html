@@ -709,6 +709,7 @@ async function unsendForEveryone(){
 
 JavaScript
 
+
 async function start(){
   try{
     setStatus("Connecting to Supabase...");
@@ -724,7 +725,21 @@ async function start(){
 
     setStatus("Checking login...");
 
-    const {data,error} = await db.auth.getSession();
+    let timer;
+
+    const result = await Promise.race([
+      db.auth.getSession(),
+      new Promise((resolve,reject) => {
+        timer = setTimeout(
+          () => reject(new Error("Login check timed out after 10 seconds.")),
+          10000
+        );
+      })
+    ]);
+
+    clearTimeout(timer);
+
+    const {data,error} = result;
 
     if(error) throw error;
 
@@ -746,6 +761,7 @@ async function start(){
     setStatus("Page error: " + (error.message || "Unknown error"));
   }
 }
+  
 
 
 $("inboxRefreshBtn").addEventListener("click", loadInbox);
